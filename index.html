@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G360° – RELife | Tái chế vì Tri ân</title>
+  <link rel="icon" href="assets/logo.jpg" />
+
+  <!-- Google Fonts: Full Vietnamese support (Be Vietnam Pro & Lora) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Instant Theme Script (prevents white flash in Dark Mode) -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('g360_theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — VIETNAMESE HERITAGE & CRAFT SYSTEM
+       ========================================================================== */
+    :root,
+    [data-theme="light"] {
+      --paper-bg: #F7F0DE;
+      --paper-elevated: #FFFCF4;
+      --paper-warm: #EFE6CE;
+      --paper-glass: rgba(255, 252, 244, 0.88);
+      --wood-border: #D8D0B5;
+      --wood-border-strong: #938362;
+      --ink-primary: #293B32;
+      --ink-secondary: #4B5B4C;
+      --son-red: #9E2835;
+      --son-red-deep: #75202C;
+      --nghe-gold: #C48224;
+      --cham-indigo: #164654;
+      --com-green: #2B6E48;
+      --gold-light: #FFDF8E;
+      --sky-top: #FBF4E1;
+      --sky-mid: #F4E7C8;
+      --sky-bot: #E7D5AE;
+      --silhouette-far: #D9C69F;
+      --silhouette-near: #C8B185;
+      --shadow-card: 0 10px 28px rgba(41, 59, 50, 0.08), 0 2px 6px rgba(41, 59, 50, 0.05);
+      --shadow-float: 0 18px 42px rgba(41, 59, 50, 0.14);
+      --btn-red-bg: linear-gradient(180deg, #AF3644 0%, #9E2835 60%, #75202C 100%);
+      --btn-red-shadow: 0 4px 0 #52140A, 0 8px 18px rgba(117, 32, 44, 0.28);
+      --btn-red-shadow-active: 0 1px 0 #52140A, 0 3px 8px rgba(117, 32, 44, 0.25);
+      --stamp-color: #B42834;
+    }
+
+    [data-theme="dark"] {
+      --paper-bg: #152720;
+      --paper-elevated: #1E332A;
+      --paper-warm: #274034;
+      --paper-glass: rgba(24, 42, 34, 0.90);
+      --wood-border: #3A5747;
+      --wood-border-strong: #7C927B;
+      --ink-primary: #F7F0DE;
+      --ink-secondary: #D2D9C6;
+      --son-red: #F0AB97;
+      --son-red-deep: #C44653;
+      --nghe-gold: #E5AB56;
+      --cham-indigo: #7FC4D1;
+      --com-green: #89C7A1;
+      --gold-light: #FFDF8E;
+      --sky-top: #10201A;
+      --sky-mid: #162B23;
+      --sky-bot: #1E382D;
+      --silhouette-far: #244033;
+      --silhouette-near: #1A3026;
+      --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-float: 0 22px 48px rgba(0, 0, 0, 0.45);
+      --btn-red-bg: linear-gradient(180deg, #C94654 0%, #A92D3B 60%, #7E1F2B 100%);
+      --btn-red-shadow: 0 4px 0 #420E14, 0 8px 20px rgba(0, 0, 0, 0.45);
+      --btn-red-shadow-active: 0 1px 0 #420E14, 0 3px 8px rgba(0, 0, 0, 0.4);
+      --stamp-color: #F08E80;
+    }
+
+    /* ==========================================================================
+       2. BASE & VIETNAMESE-FIRST TYPOGRAPHY (LORA + BE VIETNAM PRO)
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background-color: var(--paper-bg);
+      color: var(--ink-primary);
+      line-height: 1.65;
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    body.intro-open {
+      overflow: hidden;
+    }
+
+    h1, h2, h3, h4, .font-serif {
+      font-family: 'Lora', Georgia, serif;
+      letter-spacing: 0;
+      line-height: 1.35;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, textarea {
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+    }
+
+    :focus-visible {
+      outline: 2.5px solid var(--nghe-gold);
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+
+    /* Giấy Dó inline SVG paper grain texture */
+    .giay-do-surface {
+      background-color: var(--paper-bg);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+    }
+
+    /* Traditional double-line woodblock frame */
+    .khung-moc {
+      background: var(--paper-elevated);
+      border: 1.5px solid var(--wood-border-strong);
+      border-radius: 16px;
+      box-shadow:
+        inset 0 0 0 2px var(--paper-bg),
+        inset 0 0 0 3.5px var(--wood-border),
+        var(--shadow-card);
+      position: relative;
+      transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.35s ease;
+    }
+
+    .corner-ornament {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      pointer-events: none;
+      opacity: 0.55;
+      color: var(--nghe-gold);
+    }
+    .corner-tl { top: 10px; left: 10px; }
+    .corner-br { bottom: 10px; right: 10px; transform: scale(-1); }
+
+    /* Tactile Lacquer-Red Primary Button */
+    .btn-lacquer {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 26px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 223, 142, 0.35);
+      background: var(--btn-red-bg);
+      color: #FFF8EB;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: var(--btn-red-shadow);
+      transform: translateY(0);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.2s ease;
+    }
+    .btn-lacquer:hover {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+    }
+    .btn-lacquer:active {
+      transform: translateY(3px);
+      box-shadow: var(--btn-red-shadow-active);
+    }
+
+    /* Secondary Craft Button */
+    .craft-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 12px;
+      border: 1.5px solid var(--wood-border-strong);
+      background: var(--paper-elevated);
+      color: var(--ink-primary);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--wood-border);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.2s ease;
+    }
+    .craft-btn:hover {
+      background: var(--paper-warm);
+      transform: translateY(-1px);
+    }
+    .craft-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--wood-border);
+    }
+
+    .icon-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--wood-border-strong);
+      background: var(--paper-glass);
+      backdrop-filter: blur(8px);
+      color: var(--ink-primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+    }
+    .icon-pill-btn:hover {
+      background: var(--paper-warm);
+      transform: translateY(-1px);
+    }
+    .icon-pill-btn.music-playing {
+      border-color: var(--son-red);
+      color: var(--son-red);
+    }
+
+    /* Subtle Equalizer Bars for Music Button */
+    .eq-bars {
+      display: none;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+    .music-playing .eq-bars {
+      display: inline-flex;
+    }
+    .eq-bars span {
+      width: 2.5px;
+      background: currentColor;
+      border-radius: 2px;
+      animation: eqBounce 0.7s ease-in-out infinite alternate;
+    }
+    .eq-bars span:nth-child(2) { animation-delay: 0.2s; }
+    .eq-bars span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes eqBounce {
+      0% { height: 3px; }
+      100% { height: 12px; }
+    }
+
+    /* ==========================================================================
+       3. LAYERED LIVING BACKGROUND SCENERY
+       ========================================================================== */
+    .living-scenery {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 24%, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-bot) 100%);
+      transition: background 0.4s ease;
+    }
+
+    /* Optional Hero Background Photo (assets/bg-hero.jpg) subtly blended */
+    .hero-bg-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.12;
+      filter: sepia(0.25) contrast(0.95);
+      z-index: 0;
+      display: none;
+    }
+    .hero-bg-photo.loaded {
+      display: block;
+    }
+
+    .dong-son-halo {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: min(820px, 130vw);
+      height: min(820px, 130vw);
+      transform: translate(-50%, -50%);
+      opacity: 0.04;
+      z-index: 1;
+      pointer-events: none;
+      color: var(--ink-primary);
+    }
+
+    .pagoda-horizon {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: clamp(160px, 28vh, 300px);
+      z-index: 1;
+      opacity: 0.72;
+    }
+
+    .cloud-layer { position: absolute; inset: 0; z-index: 2; }
+    .gv-cloud {
+      position: absolute;
+      opacity: 0.45;
+      color: var(--paper-elevated);
+      will-change: transform;
+      animation: gvCloudDrift linear infinite;
+    }
+    .gv-cloud.c1 { top: 9%; left: -18%; width: 210px; animation-duration: 54s; animation-delay: -10s; }
+    .gv-cloud.c2 { top: 21%; left: -22%; width: 165px; animation-duration: 68s; animation-delay: -32s; opacity: 0.35; }
+    .gv-cloud.c3 { top: 14%; left: -15%; width: 130px; animation-duration: 46s; animation-delay: -24s; opacity: 0.3; }
+
+    .sky-flyers { position: absolute; inset: 0; z-index: 3; }
+    .flyer { position: absolute; will-change: transform; }
+    .flyer-dove-1 {
+      top: 18%; left: -10%; width: 56px;
+      color: var(--paper-elevated);
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.12));
+      animation: gvCraneFlyLeftToRight 34s linear infinite;
+    }
+    .flyer-dove-1 svg { animation: gvCraneWingFlap 1.3s ease-in-out infinite; }
+    .flyer-plane-1 {
+      top: 28%; right: -10%; width: 44px;
+      color: var(--son-red); opacity: 0.65;
+      animation: gvCraneFlyRightToLeft 29s linear infinite;
+      animation-delay: -8s;
+    }
+    .flyer-plane-2 {
+      top: 12%; left: -12%; width: 34px;
+      color: var(--nghe-gold); opacity: 0.6;
+      animation: gvCraneFlyLeftToRight 38s linear infinite;
+      animation-delay: -21s;
+    }
+
+    .foliage-left, .foliage-right {
+      position: absolute; bottom: -14px;
+      width: clamp(140px, 22vw, 310px);
+      z-index: 4; opacity: 0.52; color: var(--com-green);
+      will-change: transform;
+    }
+    .foliage-left { left: -18px; transform-origin: bottom left; animation: gvMountainSwayLeft 7.5s ease-in-out infinite; }
+    .foliage-right { right: -18px; transform-origin: bottom right; animation: gvMountainSwayRight 8.5s ease-in-out infinite; }
+
+    .falling-layer { position: absolute; inset: 0; z-index: 5; overflow: hidden; }
+    .petal, .green-leaf { position: absolute; top: -40px; will-change: transform, opacity; }
+    .petal {
+      width: 13px; height: 18px; border-radius: 80% 10% 80% 10%;
+      background: linear-gradient(135deg, #F6B9B8, #E27A84); opacity: 0.65;
+      animation: gvPetalFall linear infinite;
+    }
+    .green-leaf {
+      width: 14px; height: 20px; border-radius: 5% 85% 5% 85%;
+      background: linear-gradient(135deg, #6EB684, #2B6E48); opacity: 0.55;
+      animation: gvLeafFall linear infinite;
+    }
+
+    @keyframes gvCloudDrift { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(135vw,0,0); } }
+    @keyframes gvCraneFlyLeftToRight {
+      0% { transform: translate3d(-10vw,14px,0) rotate(-3deg); }
+      50% { transform: translate3d(55vw,-18px,0) rotate(2deg); }
+      100% { transform: translate3d(120vw,8px,0) rotate(-2deg); }
+    }
+    @keyframes gvCraneFlyRightToLeft {
+      0% { transform: translate3d(10vw,0,0) scaleX(-1) rotate(-4deg); }
+      50% { transform: translate3d(-55vw,-22px,0) scaleX(-1) rotate(3deg); }
+      100% { transform: translate3d(-120vw,10px,0) scaleX(-1) rotate(-3deg); }
+    }
+    @keyframes gvCraneWingFlap { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(0.72); } }
+    @keyframes gvMountainSwayLeft { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(2.6deg); } }
+    @keyframes gvMountainSwayRight { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-2.8deg); } }
+    @keyframes gvPetalFall {
+      0% { transform: translate3d(0,-40px,0) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.68; }
+      90% { opacity: 0.6; }
+      100% { transform: translate3d(110px,105vh,0) rotate(320deg); opacity: 0; }
+    }
+    @keyframes gvLeafFall {
+      0% { transform: translate3d(0,-40px,0) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.58; }
+      88% { opacity: 0.5; }
+      100% { transform: translate3d(-95px,105vh,0) rotate(-290deg); opacity: 0; }
+    }
+    @keyframes goldShimmerSweep {
+      0% { transform: translateX(-120%) skewX(-22deg); }
+      100% { transform: translateX(240%) skewX(-22deg); }
+    }
+    @keyframes stampSlam {
+      0% { transform: scale(2.1) rotate(-18deg); opacity: 0; }
+      65% { transform: scale(0.92) rotate(-7deg); opacity: 0.95; }
+      100% { transform: scale(1) rotate(-8deg); opacity: 0.88; }
+    }
+    @keyframes planeSend {
+      0% { transform: translate(0,0) scale(1) rotate(0deg); opacity: 1; }
+      40% { transform: translate(90px,-45px) scale(1.1) rotate(-14deg); opacity: 1; }
+      100% { transform: translate(340px,-170px) scale(0.4) rotate(-22deg); opacity: 0; }
+    }
+
+    body.reduced-motion .living-scenery *,
+    body.paused-motion .living-scenery * {
+      animation-play-state: paused !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .living-scenery * { animation: none !important; }
+      html { scroll-behavior: auto; }
+    }
+
+    /* ==========================================================================
+       4. OFFICIAL CIRCULAR LOGO COMPONENT (CROPS BLACK CORNERS CLEANLY)
+       ========================================================================== */
+    .logo-circle {
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2.5px solid var(--gold-light);
+      box-shadow:
+        0 0 0 3px rgba(158, 40, 53, 0.45),
+        0 10px 28px rgba(196, 130, 36, 0.28);
+      background: #9E2835;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .logo-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.16); /* Cleanly crops square black corners */
+      display: block;
+    }
+    .logo-circle.intro-size {
+      width: clamp(128px, 19vw, 162px);
+      height: clamp(128px, 19vw, 162px);
+      margin-bottom: 16px;
+    }
+    .logo-circle.nav-size {
+      width: 40px;
+      height: 40px;
+      border-width: 2px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    /* ==========================================================================
+       5. STAGE 1: OPAQUE FULL-SCREEN INTRO (#introScreen) — ZERO OVERLAP
+       ========================================================================== */
+    #introScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+      background-color: var(--paper-bg);
+      background-image:
+        radial-gradient(circle at 50% 22%, var(--sky-top) 0%, var(--sky-mid) 58%, var(--sky-bot) 100%);
+      opacity: 1;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    #introScreen.fading-out {
+      opacity: 0;
+      transform: scale(1.02);
+      pointer-events: none;
+    }
+
+    .gv-intro-controls {
+      position: fixed;
+      top: 16px;
+      right: 18px;
+      z-index: 10010;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .intro-inner {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin: auto;
+      padding: 56px 0 24px;
+    }
+
+    .intro-ornament-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--son-red);
+      margin-bottom: 16px;
+    }
+    .intro-ornament-top::before,
+    .intro-ornament-top::after {
+      content: "";
+      width: 30px;
+      height: 1.5px;
+      background: var(--son-red);
+      opacity: 0.7;
+    }
+
+    .intro-poetic-sub {
+      font-family: 'Lora', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.04rem, 2.2vw, 1.26rem);
+      line-height: 1.55;
+      color: var(--ink-primary);
+      max-width: 600px;
+      margin: 4px 0 6px;
+    }
+    .intro-quote-author {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--son-red);
+      margin-bottom: 24px;
+    }
+
+    /* Refined, uncluttered Glassmorphic Invitation Card */
+    .intro-invitation-card {
+      width: 100%;
+      padding: clamp(24px, 4vw, 38px);
+      border-radius: 20px;
+      background: var(--paper-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid var(--wood-border-strong);
+      box-shadow:
+        inset 0 0 0 2px rgba(247, 240, 222, 0.25),
+        var(--shadow-float);
+    }
+
+    .intro-invitation-card h1 {
+      font-size: clamp(1.5rem, 3.4vw, 2.15rem);
+      line-height: 1.35;
+      margin: 0 0 14px;
+      color: var(--ink-primary);
+    }
+
+    .intro-invitation-card p {
+      font-size: clamp(0.92rem, 1.6vw, 1rem);
+      color: var(--ink-secondary);
+      margin: 0 auto 24px;
+      max-width: 580px;
+    }
+
+    .intro-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    /* ==========================================================================
+       6. STAGE 2: MAIN INTERACTIVE WEBSITE (HIDDEN UNTIL INTRO CLOSES)
+       ========================================================================== */
+    #mainApp {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+    #mainApp.active {
+      display: block;
+    }
+    #mainApp.visible {
+      opacity: 1;
+    }
+
+    /* Sticky Navbar (NO "Màn hình chào" button) */
+    .site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 500;
+      background: var(--paper-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1.5px solid var(--wood-border);
+    }
+    .nav-container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .nav-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--ink-primary);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .nav-links a:hover {
+      background: var(--paper-warm);
+      color: var(--son-red);
+    }
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .page-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+
+    .exhibition-section {
+      margin-bottom: 76px;
+      scroll-margin-top: 88px;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .section-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--son-red);
+      margin-bottom: 8px;
+    }
+    .section-header h2 {
+      font-size: clamp(1.65rem, 3.6vw, 2.3rem);
+      margin: 0 0 10px;
+      color: var(--ink-primary);
+    }
+    .section-header p {
+      max-width: 660px;
+      margin: 0 auto;
+      color: var(--ink-secondary);
+      font-size: 0.96rem;
+    }
+
+    /* ==========================================================================
+       SECTION 1: MEANINGS — 4 INTERACTIVE 3D FLIP CARDS
+       ========================================================================== */
+    .mailbox-motif-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+      padding: 14px 20px;
+    }
+    .motif-text {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .flip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+    .flip-card {
+      perspective: 1100px;
+      height: 315px;
+      cursor: pointer;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 16px;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .flip-front {
+      background: linear-gradient(155deg, #AB3442 0%, #8F2230 58%, #6B1722 100%);
+      color: #FFF8EB;
+      border: 1.5px solid rgba(255, 223, 142, 0.5);
+      box-shadow: inset 0 0 0 3px rgba(255, 223, 142, 0.14), var(--shadow-card);
+    }
+    .flip-front .card-num {
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+    .flip-front h3 {
+      font-size: 1.3rem;
+      line-height: 1.35;
+      margin: 10px 0 6px;
+      color: #FFFDF7;
+    }
+    .flip-front .vi-sub {
+      font-size: 0.88rem;
+      color: rgba(255, 248, 235, 0.88);
+    }
+    .flip-hint {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--gold-light);
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+      background: var(--paper-elevated);
+      color: var(--ink-primary);
+      border: 1.5px solid var(--wood-border-strong);
+      box-shadow: inset 0 0 0 2px var(--paper-bg), inset 0 0 0 3.5px var(--wood-border), var(--shadow-card);
+    }
+    .flip-back h4 {
+      font-size: 1.12rem;
+      margin: 0 0 8px;
+      color: var(--son-red);
+    }
+    .flip-back p {
+      font-size: 0.89rem;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+    .postmark-stamp {
+      align-self: flex-end;
+      width: 112px;
+      color: var(--stamp-color);
+      opacity: 0;
+    }
+    .flip-card.flipped .postmark-stamp {
+      animation: stampSlam 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+    }
+
+    /* ==========================================================================
+       SECTION 2: PROCESS — 2 STEPS + PHOTO SLOTS + IMPACT CALCULATOR
+       ========================================================================== */
+    .process-flow {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: stretch;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .process-card { padding: 26px 24px; display: flex; flex-direction: column; justify-content: space-between; }
+    .step-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      margin-bottom: 12px; width: fit-content;
+    }
+    .step-badge.green { background: rgba(43, 110, 72, 0.14); color: var(--com-green); }
+    .step-badge.red { background: rgba(158, 40, 53, 0.14); color: var(--son-red); }
+    .process-card h3 { font-size: 1.35rem; margin: 0 0 10px; }
+    .process-card p { color: var(--ink-secondary); font-size: 0.93rem; margin: 0 0 14px; }
+    .process-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .process-tags span {
+      font-size: 0.78rem; font-weight: 600; padding: 4px 10px;
+      border-radius: 6px; background: var(--paper-warm); color: var(--ink-primary);
+    }
+    .process-connector {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; color: var(--son-red); padding: 0 4px;
+    }
+
+    /* Real Photo Slot Styling (Green Action & Veterans) */
+    .photo-frame {
+      width: 100%;
+      height: 175px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid var(--wood-border);
+      background: var(--paper-warm);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-fallback {
+      text-align: center;
+      padding: 16px;
+      color: var(--ink-secondary);
+      font-size: 0.82rem;
+    }
+    .photo-fallback span {
+      display: block;
+      font-size: 1.8rem;
+      margin-bottom: 4px;
+    }
+
+    /* Interactive Calculator */
+    .simulator-box { padding: 28px 26px; }
+    .sim-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 26px; align-items: center; }
+    .slider-row { margin-bottom: 16px; }
+    .slider-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
+    .slider-label strong { color: var(--son-red); }
+    input[type="range"] { width: 100%; accent-color: var(--son-red); cursor: pointer; }
+    .sim-results {
+      background: var(--paper-warm); border: 1.5px dashed var(--wood-border-strong);
+      border-radius: 14px; padding: 20px;
+    }
+    .sim-stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+    .sim-stat { background: var(--paper-elevated); border-radius: 10px; padding: 12px; border: 1px solid var(--wood-border); }
+    .sim-stat .val { font-family: 'Lora', Georgia, serif; font-size: 1.32rem; font-weight: 700; color: var(--com-green); display: block; }
+    .sim-stat.red .val { color: var(--son-red); }
+    .sim-stat .lbl { font-size: 0.78rem; color: var(--ink-secondary); }
+    .sim-stamp-overlay {
+      display: none; margin-top: 12px; padding: 10px 14px; border-radius: 10px;
+      border: 2px solid var(--stamp-color); color: var(--stamp-color);
+      font-weight: 700; font-size: 0.84rem; text-align: center;
+    }
+    .sim-stamp-overlay.show { display: block; animation: stampSlam 0.5s ease forwards; }
+
+    /* ==========================================================================
+       SECTION 3: LONG ĐẤT CENTER + 5 VETERAN PORTRAIT/STORY CARDS
+       ========================================================================== */
+    .longdat-banner {
+      padding: 26px; margin-bottom: 24px;
+      background: linear-gradient(135deg, var(--paper-elevated) 0%, var(--paper-warm) 100%);
+    }
+    .longdat-banner h3 { font-size: clamp(1.25rem, 2.6vw, 1.6rem); margin: 0 0 6px; color: var(--son-red); }
+    .longdat-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 16px; }
+    .fact-chip { background: var(--paper-elevated); border: 1px solid var(--wood-border); border-radius: 12px; padding: 12px 14px; }
+    .fact-chip span { display: block; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-secondary); font-weight: 700; }
+    .fact-chip strong { font-size: 0.95rem; color: var(--ink-primary); }
+
+    .veterans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+    .vet-card { padding: 18px; cursor: pointer; display: flex; flex-direction: column; gap: 12px; }
+    .vet-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-float); }
+    .vet-card .photo-frame { height: 175px; }
+    .vet-head h4 { margin: 0; font-size: 1.12rem; }
+    .vet-head small { color: var(--nghe-gold); font-weight: 700; font-size: 0.78rem; }
+    .vet-card p { font-size: 0.89rem; color: var(--ink-secondary); margin: 0; }
+    .vet-toggle-hint { font-size: 0.8rem; font-weight: 700; color: var(--son-red); margin-top: auto; }
+
+    /* Lightbox Modal for Veteran Stories */
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10030;
+      background: rgba(15, 28, 22, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .lightbox-backdrop.open {
+      display: flex;
+      opacity: 1;
+    }
+    .lightbox-dialog {
+      width: min(640px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      position: relative;
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid var(--wood-border-strong);
+      background: var(--paper-elevated);
+      color: var(--ink-primary);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      z-index: 2;
+    }
+    .lightbox-close:hover { background: var(--paper-warm); }
+    .lightbox-img-wrap {
+      width: 100%;
+      max-height: 360px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--paper-warm);
+      border: 1.5px solid var(--wood-border);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lightbox-img-wrap img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* ==========================================================================
+       SECTION 4: IMPACT & FUTURE ACTIVITIES
+       ========================================================================== */
+    .impact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+    .impact-card { padding: 28px 24px; overflow: hidden; }
+    .impact-card::after {
+      content: ""; position: absolute; top: 0; left: 0; width: 45%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 223, 142, 0.25), transparent);
+      transform: translateX(-140%) skewX(-22deg); pointer-events: none;
+    }
+    .impact-card:hover::after { animation: goldShimmerSweep 0.85s ease forwards; }
+    .impact-icon { width: 54px; height: 54px; border-radius: 14px; display: grid; place-items: center; margin-bottom: 14px; font-size: 1.5rem; }
+    .impact-icon.env { background: rgba(43, 110, 72, 0.15); }
+    .impact-icon.hum { background: rgba(158, 40, 53, 0.15); }
+    .impact-icon.soc { background: rgba(196, 130, 36, 0.16); }
+    .impact-card .en-title { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--nghe-gold); margin-bottom: 6px; display: block; }
+    .impact-card h3 { font-size: 1.25rem; margin: 0 0 8px; }
+    .impact-card p { font-size: 0.9rem; color: var(--ink-secondary); margin: 0; }
+
+    /* ==========================================================================
+       SECTION 5: HÒM THƯ ĐỎ TRI ÂN
+       ========================================================================== */
+    .tribute-layout { display: grid; grid-template-columns: 1fr 1.25fr; gap: 24px; align-items: start; }
+    .mailbox-form-card { padding: 26px; position: relative; overflow: hidden; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--ink-primary); }
+    .form-input {
+      width: 100%; padding: 11px 14px; border-radius: 10px;
+      border: 1.5px solid var(--wood-border-strong); background: var(--paper-bg);
+      color: var(--ink-primary); font-size: 0.92rem;
+    }
+    textarea.form-input { resize: vertical; min-height: 96px; }
+    .flying-plane-fx { position: absolute; bottom: 24px; right: 24px; pointer-events: none; opacity: 0; color: var(--son-red); }
+    .flying-plane-fx.launch { animation: planeSend 1.1s ease-out forwards; }
+
+    .tribute-wall { display: grid; gap: 14px; }
+    .postcard-item {
+      padding: 18px 20px; border-radius: 14px; background: var(--paper-elevated);
+      border: 1.5px solid var(--wood-border); box-shadow: var(--shadow-card);
+    }
+    .postcard-item.newly-added { border-color: var(--son-red); }
+    .postcard-msg { font-family: 'Lora', Georgia, serif; font-style: italic; font-size: 1rem; margin: 0 0 10px; color: var(--ink-primary); }
+    .postcard-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; color: var(--ink-secondary); font-weight: 600; }
+    .postcard-stamp-mini {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+      color: var(--stamp-color); border: 1.5px solid var(--stamp-color);
+      padding: 2px 8px; border-radius: 999px; transform: rotate(-4deg);
+    }
+
+    /* ==========================================================================
+       FOOTER & TOAST
+       ========================================================================== */
+    .site-footer { text-align: center; padding: 36px 24px; margin-top: 24px; }
+    .site-footer h2 { font-size: clamp(1.6rem, 3.5vw, 2.2rem); margin: 0 0 8px; color: var(--son-red); }
+    .footer-email-row {
+      display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
+      margin: 16px 0 6px; padding: 10px 16px; border-radius: 12px;
+      background: var(--paper-warm); border: 1px solid var(--wood-border-strong);
+    }
+    .footer-email-link {
+      font-weight: 700;
+      color: var(--son-red);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Toast Notification */
+    #toastNotice {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--ink-primary); color: var(--paper-bg);
+      padding: 11px 20px; border-radius: 999px; font-size: 0.88rem; font-weight: 600;
+      box-shadow: var(--shadow-float); opacity: 0; pointer-events: none; z-index: 10050;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: 92vw; text-align: center;
+    }
+    #toastNotice.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 860px) {
+      .process-flow { grid-template-columns: 1fr; }
+      .process-connector { transform: rotate(90deg); padding: 4px 0; }
+      .sim-grid, .tribute-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .gv-intro-controls { top: 10px; right: 10px; }
+      .nav-links { display: none; }
+      .intro-actions { flex-direction: column; width: 100%; }
+      .intro-actions button { width: 100%; }
+      .foliage-left, .foliage-right { opacity: 0.3; }
+    }
+  </style>
+</head>
+<body class="giay-do-surface intro-open">
+  <!-- Background Audio Element (loads assets/music.mp3 on GitHub Pages) -->
+  <audio id="bgMusic" loop preload="metadata">
+    <source src="assets/music.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- ========================================================================
+       LAYERED LIVING BACKGROUND SCENERY (Main Site)
+       ======================================================================== -->
+  <div class="living-scenery" aria-hidden="true">
+    <!-- Optional Real Hero Background Photo -->
+    <img id="heroBgPhoto" class="hero-bg-photo" src="assets/bg-hero.jpg" data-asset-base="assets/bg-hero" alt="" />
+
+    <svg class="dong-son-halo" viewBox="0 0 400 400" fill="none">
+      <circle cx="200" cy="200" r="190" stroke="currentColor" stroke-width="2" stroke-dasharray="6 6" />
+      <circle cx="200" cy="200" r="158" stroke="currentColor" stroke-width="3" />
+      <circle cx="200" cy="200" r="120" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 8" />
+      <circle cx="200" cy="200" r="72" stroke="currentColor" stroke-width="2" />
+    </svg>
+
+    <div class="cloud-layer">
+      <svg class="gv-cloud c1" viewBox="0 0 220 70" fill="currentColor"><path d="M22 52c-10 0-18-7-18-16 0-8 6-14 14-15 4-11 16-18 30-18 15 0 28 8 33 20 5-4 11-6 18-6 13 0 24 9 26 21 9 1 16 7 16 14H22z" /></svg>
+      <svg class="gv-cloud c2" viewBox="0 0 220 70" fill="currentColor"><path d="M28 54c-11 0-19-7-19-16 0-9 8-16 18-16 6-10 19-16 34-16 17 0 31 9 36 22 6-3 12-5 19-5 14 0 25 9 27 21 8 1 14 5 14 10H28z" /></svg>
+      <svg class="gv-cloud c3" viewBox="0 0 220 70" fill="currentColor"><path d="M20 50c-9 0-16-6-16-14 0-8 7-14 16-14 5-9 16-15 29-15 14 0 26 8 30 19 6-3 12-4 18-4 12 0 22 8 24 19 6 1 11 5 11 9H20z" /></svg>
+    </div>
+
+    <div class="sky-flyers">
+      <div class="flyer flyer-dove-1">
+        <svg viewBox="0 0 80 48" fill="currentColor">
+          <path d="M6 26 C20 12 36 14 48 22 C58 14 68 12 74 16 C64 22 58 28 46 30 C34 32 22 30 6 26 Z" />
+          <path d="M28 22 C22 8 14 4 8 6 C14 14 20 20 26 24 Z" opacity="0.88" />
+        </svg>
+      </div>
+      <div class="flyer flyer-plane-1">
+        <svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M58 6L6 22l18 7 34-23z" /><path d="M24 29v12l9-8" /><path d="M24 29l17 8 17-31" /></svg>
+      </div>
+      <div class="flyer flyer-plane-2">
+        <svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M58 6L6 22l18 7 34-23z" /><path d="M24 29v12l9-8" /></svg>
+      </div>
+    </div>
+
+    <svg class="pagoda-horizon" viewBox="0 0 1440 260" preserveAspectRatio="none">
+      <path d="M0 190 Q240 110 490 175 T1020 155 T1440 185 L1440 260 L0 260 Z" fill="var(--silhouette-far)" />
+      <g fill="var(--silhouette-near)">
+        <path d="M180 170 Q245 148 310 170 L292 178 L198 178 Z" />
+        <path d="M198 152 Q245 132 292 152 L278 160 L212 160 Z" />
+        <rect x="215" y="178" width="60" height="34" />
+        <path d="M0 215 Q360 165 760 205 T1440 195 L1440 260 L0 260 Z" />
+      </g>
+    </svg>
+
+    <svg class="foliage-left" viewBox="0 0 240 260" fill="currentColor">
+      <path d="M10 260 C25 180 65 110 135 55 C95 115 65 185 45 260 Z" opacity="0.7" />
+      <path d="M0 260 C15 170 25 100 72 25 C50 105 32 180 22 260 Z" />
+      <path d="M40 260 C70 200 120 160 195 130 C135 175 95 215 72 260 Z" opacity="0.6" />
+    </svg>
+    <svg class="foliage-right" viewBox="0 0 240 260" fill="currentColor">
+      <path d="M230 260 C215 180 175 110 105 55 C145 115 175 185 195 260 Z" opacity="0.7" />
+      <path d="M240 260 C225 170 215 100 168 25 C190 105 208 180 218 260 Z" />
+      <path d="M200 260 C170 200 120 160 45 130 C105 175 145 215 168 260 Z" opacity="0.6" />
+    </svg>
+
+    <div class="falling-layer">
+      <span class="petal" style="left: 12%; animation-duration: 14s; animation-delay: -2s;"></span>
+      <span class="green-leaf" style="left: 26%; animation-duration: 17s; animation-delay: -6s;"></span>
+      <span class="petal" style="left: 44%; animation-duration: 15s; animation-delay: -11s;"></span>
+      <span class="green-leaf" style="left: 63%; animation-duration: 19s; animation-delay: -4s;"></span>
+      <span class="petal" style="left: 78%; animation-duration: 16s; animation-delay: -9s;"></span>
+      <span class="green-leaf" style="left: 90%; animation-duration: 18s; animation-delay: -13s;"></span>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       STAGE 1: CLEAN, OPAQUE INTRO SCREEN (NO 3 PILLS, NO LAYER OVERLAP)
+       ======================================================================== -->
+  <section id="introScreen" class="giay-do-surface" aria-label="Màn hình chào G360° RELife">
+    <div class="gv-intro-controls">
+      <button type="button" class="icon-pill-btn" data-action="toggle-music" aria-label="Bật hoặc tắt nhạc nền">
+        <span class="music-icon">🎵</span>
+        <span class="music-label" data-i18n="music">Nhạc nền</span>
+        <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+      <button type="button" class="icon-pill-btn" data-action="toggle-theme" aria-label="Đổi chế độ Sáng/Tối">
+        <span class="theme-icon">☀️</span> <span class="theme-label">Sáng</span>
+      </button>
+      <button type="button" class="icon-pill-btn" data-action="toggle-motion" aria-label="Bật hoặc tắt chuyển động">
+        <span class="motion-icon">✨</span> <span class="motion-label" data-i18n="motion">Chuyển động</span>
+      </button>
+      <button type="button" class="icon-pill-btn" data-action="toggle-lang" aria-label="Đổi ngôn ngữ Việt/Anh">
+        🌐 <span class="lang-label">VI</span>
+      </button>
+    </div>
+
+    <div class="intro-inner">
+      <div class="intro-ornament-top" data-i18n="introKicker">Dự án Cộng đồng • Tái chế vì Tri ân</div>
+
+      <!-- Official Circular Logo (assets/logo.jpg with smart extension fallback) -->
+      <div class="logo-circle intro-size">
+        <img class="site-logo-img" src="assets/logo.jpg" data-asset-base="assets/logo" alt="Logo G360° RELife" />
+      </div>
+
+      <p class="intro-poetic-sub">
+        “Tự do hoà bình không phải dễ, có được bây giờ cố gắng mà giữ”
+      </p>
+      <div class="intro-quote-author">— Trung uý Quách Minh Sơn —</div>
+
+      <!-- Clean Glassmorphic Invitation Card -->
+      <div class="intro-invitation-card">
+        <h1 data-i18n="introTitle">Biến chai nhựa thành nghĩa tình gửi người có công</h1>
+        <p data-i18n="introDesc">
+          G360° – RELife là dự án cộng đồng thu gom và tái chế chai nhựa, giấy báo, lon nhôm — chuyển hóa rác thải thành những đóng góp thiết thực chăm lo cho 44 thương binh tại Trung tâm Điều dưỡng Long Đất.
+        </p>
+
+        <div class="intro-actions">
+          <button type="button" class="btn-lacquer" id="enterSiteBtn" data-i18n="introCtaPrimary">
+            Khám phá hành trình →
+          </button>
+          <button type="button" class="craft-btn" data-enter-target="#meanings" data-i18n="introCtaSecondary">
+            🃏 Xem trước thẻ lật 3D
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       STAGE 2: MAIN INTERACTIVE WEBSITE (NO "Màn hình chào" BUTTON)
+       ======================================================================== -->
+  <div id="mainApp" aria-hidden="true">
+    <header class="site-nav">
+      <div class="nav-container">
+        <a href="#meanings" class="nav-brand">
+          <span class="logo-circle nav-size">
+            <img class="site-logo-img" src="assets/logo.jpg" data-asset-base="assets/logo" alt="Logo G360° RELife" />
+          </span>
+          <span>G360° – RELife</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Điều hướng chính">
+          <a href="#meanings" data-i18n="navMeanings">Ý nghĩa</a>
+          <a href="#process" data-i18n="navProcess">Quy trình</a>
+          <a href="#longdat" data-i18n="navLongdat">Long Đất</a>
+          <a href="#impact" data-i18n="navImpact">Tác động</a>
+          <a href="#mailbox" data-i18n="navMailbox">Hòm thư Tri ân</a>
+        </nav>
+
+        <div class="nav-controls">
+          <button type="button" class="icon-pill-btn" data-action="toggle-music" title="Nhạc nền">
+            <span class="music-icon">🎵</span>
+            <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+          </button>
+          <button type="button" class="icon-pill-btn" data-action="toggle-theme" title="Đổi Sáng/Tối">
+            <span class="theme-icon">☀️</span>
+          </button>
+          <button type="button" class="icon-pill-btn" data-action="toggle-motion" title="Bật/Tắt chuyển động">
+            <span class="motion-icon">✨</span>
+          </button>
+          <button type="button" class="icon-pill-btn" data-action="toggle-lang" title="Đổi ngôn ngữ">
+            <span class="lang-label">VI</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-wrap">
+      <!-- SECTION 1: MEANINGS — 4 INTERACTIVE 3D FLIP CARDS -->
+      <section id="meanings" class="exhibition-section">
+        <div class="section-header">
+          <span class="section-kicker">✦ Meanings &amp; Targets ✦</span>
+          <h2 data-i18n="sec1Title">4 Thông điệp gửi trao từ Hòm thư G360°</h2>
+          <p data-i18n="sec1Desc">
+            Chạm vào từng tấm thiệp sơn mài bên dưới để lật mở ý nghĩa và đóng dấu bưu điện tri ân cho hành trình tái chế vì cộng đồng.
+          </p>
+        </div>
+
+        <div class="khung-moc mailbox-motif-bar">
+          <svg width="50" height="46" viewBox="0 0 64 60" fill="none" aria-hidden="true">
+            <rect x="29" y="42" width="8" height="16" fill="#938362" stroke="#293B32" stroke-width="2.5" />
+            <path d="M12 24 C12 13 20 8 30 8 L46 8 C54 8 58 15 58 24 L58 42 L12 42 Z" fill="#C9333F" stroke="#293B32" stroke-width="2.8" />
+            <path d="M12 24 C12 13 20 8 28 8 C35 8 38 14 38 24 L38 42 L12 42 Z" fill="#9E2835" stroke="#293B32" stroke-width="2.8" />
+            <polygon points="16,32 34,22 34,38 16,38" fill="#FFFDF7" stroke="#293B32" stroke-width="2" />
+            <path d="M44 10 L44 26" stroke="#293B32" stroke-width="3" stroke-linecap="round" />
+            <rect x="44" y="6" width="10" height="8" fill="#F0AB97" stroke="#293B32" stroke-width="2" />
+          </svg>
+          <span class="motif-text">Hòm thư RELife ⇢ ✈️ ⇢ Đóng dấu bưu điện yêu thương</span>
+          <button type="button" class="craft-btn" id="flipAllBtn" style="padding: 8px 14px; font-size: 0.82rem;">
+            Lật tất cả / Úp tất cả
+          </button>
+        </div>
+
+        <div class="flip-grid">
+          <article class="flip-card" tabindex="0" role="button" aria-pressed="false">
+            <div class="flip-card-inner">
+              <div class="flip-face flip-front">
+                <svg class="corner-ornament corner-tl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12V2h10M6 12V6h6"/></svg>
+                <svg class="corner-ornament corner-br" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12V2h10M6 12V6h6"/></svg>
+                <div>
+                  <span class="card-num">THƯ SỐ 01 • TARGET</span>
+                  <h3>Close the recycling loop</h3>
+                  <div class="vi-sub">Khép kín vòng tuần hoàn tái chế</div>
+                </div>
+                <span class="flip-hint">Chạm để lật mở ↻</span>
+              </div>
+              <div class="flip-face flip-back">
+                <div>
+                  <h4>Khép kín vòng tuần hoàn tái chế</h4>
+                  <p>Đưa chai nhựa, giấy báo, vỏ lon quay lại vòng đời có ích thay vì ra bãi rác — giảm ô nhiễm và hình thành thói quen phân loại tại nguồn.</p>
+                </div>
+                <svg class="postmark-stamp" viewBox="0 0 140 60" fill="none">
+                  <path d="M4 18 Q24 8 44 18 T84 18 M4 30 Q24 20 44 30 T84 30 M4 42 Q24 32 44 42 T84 42" stroke="currentColor" stroke-width="2" />
+                  <circle cx="110" cy="30" r="22" stroke="currentColor" stroke-width="2.5" />
+                  <text x="110" y="33" text-anchor="middle" fill="currentColor" font-size="8" font-weight="700">G360°</text>
+                </svg>
+              </div>
+            </div>
+          </article>
+
+          <article class="flip-card" tabindex="0" role="button" aria-pressed="false">
+            <div class="flip-card-inner">
+              <div class="flip-face flip-front">
+                <svg class="corner-ornament corner-tl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12V2h10M6 12V6h6"/></svg>
+                <svg class="corner-ornament corner-br" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12V2h10M6 12V6h6"/></svg>
+                <div>
+                  <span class="card-num">THƯ SỐ 02 • TARGET</span>
+                  <h3>Turn waste into community funds</h3>
+                  <div class="vi-sub">Biến rác thải thành quỹ cộng đồng</div>
+                </div>
+                <span class="flip-hint">Chạm để lật mở ↻</span>
+              </div>
+              <div class="flip-face flip-back">
+                <div>
+                  <h4>Biến rác thải thành quỹ cộng đồng</h4>
+                  <p>Toàn bộ nguồn thu từ phân loại và bán phế liệu tái chế được minh bạch quy đổi thành quỹ thiện nguyện gửi tặng các thương binh.</p>
+                </div>
+                <svg class="postmark-stamp" viewBox="0 0 140 60" fill="none">
+                  <path d="M4 18 Q24 8 44 18 T84 18 M4 30 Q24 20 44 30 T84 30 M4 42 Q24 32 44 42 T84 42" stroke="currentColor" stroke-width="2" />
+                  <circle cx="110" cy="30" r="22" stroke="currentColor" stroke-width="2.5" />
+                  <text x="110" y="33" text-anchor="middle" fill="currentColor" font-size="8" font-weight="700">RELIFE</text>
+                </svg>
+              </div>
+            </div>
+          </article>
+
+          <article class="flip-card" tabindex="0" role="button" aria-pressed="false">
+            <div class="flip-card-inner">
+              <div class="flip-face flip-front">
+                <svg class="corner-ornament corner-tl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12V2h10M6 12V6h6"/></svg>
+                <svg class="corner-ornament corner-br" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12V2h10M6 12V6h6"/></svg>
+                <div>
+                  <span class="card-num">THƯ SỐ 03 • TARGET</span>
+                  <h3>Small actions, endless kindness</h3>
+                  <div class="vi-sub">Hành động nhỏ, yêu thương vô tận</div>
+                </div>
+                <span class="flip-hint">Chạm để lật mở ↻</span>
+              </div>
+              <div class="flip-face flip-back">
+                <div>
+                  <h4>Hành động nhỏ, lan tỏa yêu thương</h4>
+                  <p>Mỗi chai nhựa bạn giữ lại và trao gửi là một nhịp cầu nối dài lòng nhân ái, sẻ chia và trách nhiệm của thế hệ trẻ.</p>
+                </div>
+                <svg class="postmark-stamp" viewBox="0 0 140 60" fill="none">
+                  <path d="M4 18 Q24 8 44 18 T84 18 M4 30 Q24 20 44 30 T84 30 M4 42 Q24 32 44 42 T84 42" stroke="currentColor" stroke-width="2" />
+                  <circle cx="110" cy="30" r="22" stroke="currentColor" stroke-width="2.5" />
+                  <text x="110" y="33" text-anchor="middle" fill="currentColor" font-size="8" font-weight="700">KIND</text>
+                </svg>
+              </div>
+            </div>
+          </article>
+
+          <article class="flip-card" tabindex="0" role="button" aria-pressed="false">
+            <div class="flip-card-inner">
+              <div class="flip-face flip-front">
+                <svg class="corner-ornament corner-tl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12V2h10M6 12V6h6"/></svg>
+                <svg class="corner-ornament corner-br" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12V2h10M6 12V6h6"/></svg>
+                <div>
+                  <span class="card-num">THƯ SỐ 04 • TARGET</span>
+                  <h3>Restoring material value</h3>
+                  <div class="vi-sub">Khôi phục giá trị, kiến tạo tác động</div>
+                </div>
+                <span class="flip-hint">Chạm để lật mở ↻</span>
+              </div>
+              <div class="flip-face flip-back">
+                <div>
+                  <h4>Khôi phục giá trị vật chất &amp; tinh thần</h4>
+                  <p>Tái sinh vật liệu cũ để thắp sáng giá trị tinh thần và lòng biết ơn sâu sắc với những người đã hy sinh vì hòa bình.</p>
+                </div>
+                <svg class="postmark-stamp" viewBox="0 0 140 60" fill="none">
+                  <path d="M4 18 Q24 8 44 18 T84 18 M4 30 Q24 20 44 30 T84 30 M4 42 Q24 32 44 42 T84 42" stroke="currentColor" stroke-width="2" />
+                  <circle cx="110" cy="30" r="22" stroke="currentColor" stroke-width="2.5" />
+                  <text x="110" y="33" text-anchor="middle" fill="currentColor" font-size="8" font-weight="700">IMPACT</text>
+                </svg>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECTION 2: PROCESS — 2 STEPS + REAL PHOTO SLOTS + CALCULATOR -->
+      <section id="process" class="exhibition-section">
+        <div class="section-header">
+          <span class="section-kicker">✦ Process • Quy trình thực hiện ✦</span>
+          <h2 data-i18n="sec2Title">Hành trình Xanh → Giá trị Nhân văn</h2>
+          <p data-i18n="sec2Desc">
+            Thu gom tận nơi, phân loại minh bạch và chuyển hóa 100% nguồn thu thành nghĩa tình gửi Trung tâm Điều dưỡng Long Đất.
+          </p>
+        </div>
+
+        <div class="process-flow">
+          <div class="khung-moc process-card">
+            <div>
+              <span class="step-badge green">Bước 1 • Green Action</span>
+              <h3>Hành động Xanh</h3>
+              <p>Thu gom trực tiếp rác thải tái chế tận nơi từ người dân, khuyến khích phân loại rác tại nguồn và nâng cao ý thức bảo vệ môi trường.</p>
+              <div class="process-tags">
+                <span>🧴 Chai nhựa PET</span>
+                <span>📰 Giấy báo &amp; Carton</span>
+                <span>🥫 Lon nhôm</span>
+              </div>
+            </div>
+            <div class="photo-frame">
+              <img id="imgGreen1" src="assets/green-1.jpg" data-asset-base="assets/green-1" alt="Thu gom rác tái chế" />
+              <div class="photo-fallback" style="display:none;">
+                <span>♻️</span>
+                Hành động Xanh • G360° RELife
+              </div>
+            </div>
+          </div>
+
+          <div class="process-connector" aria-hidden="true">
+            <svg width="56" height="36" viewBox="0 0 56 36" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <line x1="2" y1="18" x2="46" y2="18" stroke-dasharray="5 5" />
+              <polyline points="38,10 48,18 38,26" />
+            </svg>
+            <span style="font-size: 1.1rem;">✈️</span>
+          </div>
+
+          <div class="khung-moc process-card">
+            <div>
+              <span class="step-badge red">Bước 2 • Humanitarian Values</span>
+              <h3>Giá trị Nhân văn</h3>
+              <p>Chuyển hóa toàn bộ số tiền thu được từ phế liệu tái chế thành các phần quà, vật tư y tế gửi tới Trung tâm Điều dưỡng Thương binh Long Đất.</p>
+              <div class="process-tags">
+                <span>💝 100% Minh bạch</span>
+                <span>🏥 Hỗ trợ y tế</span>
+                <span>🎖️ 44 Thương binh</span>
+              </div>
+            </div>
+            <div class="photo-frame">
+              <img id="imgGreen2" src="assets/green-2.jpg" data-asset-base="assets/green-2" alt="Phân loại và quy đổi quỹ cộng đồng" />
+              <div class="photo-fallback" style="display:none;">
+                <span>💝</span>
+                Giá trị Nhân văn • G360° RELife
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Plastic Bottle to Fund Impact Calculator -->
+        <div class="khung-moc simulator-box">
+          <h3 style="margin: 0 0 6px; font-size: 1.35rem;">🧮 Quy đổi Chai nhựa thành Yêu thương</h3>
+          <p style="margin: 0 0 20px; color: var(--ink-secondary); font-size: 0.9rem;">
+            Kéo thanh trượt để ước tính lượng CO₂ giảm thiểu và khoản quỹ cộng đồng bạn có thể đóng góp cùng G360° – RELife:
+          </p>
+
+          <div class="sim-grid">
+            <div>
+              <div class="slider-row">
+                <div class="slider-label">
+                  <span>🧴 Chai nhựa PET (chai)</span>
+                  <strong id="valBottles">40 chai</strong>
+                </div>
+                <input type="range" id="rangeBottles" min="0" max="300" step="5" value="40" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-label">
+                  <span>📰 Giấy báo / Bìa carton (kg)</span>
+                  <strong id="valPaper">5 kg</strong>
+                </div>
+                <input type="range" id="rangePaper" min="0" max="50" step="1" value="5" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-label">
+                  <span>🥫 Lon nhôm (lon)</span>
+                  <strong id="valCans">20 lon</strong>
+                </div>
+                <input type="range" id="rangeCans" min="0" max="200" step="5" value="20" />
+              </div>
+            </div>
+
+            <div class="sim-results">
+              <div class="sim-stat-grid">
+                <div class="sim-stat">
+                  <span class="val" id="outPlastic">6.3 kg</span>
+                  <span class="lbl">Tổng phế liệu tái chế</span>
+                </div>
+                <div class="sim-stat">
+                  <span class="val" id="outCo2">10.5 kg</span>
+                  <span class="lbl">Khí CO₂ ước tính giảm</span>
+                </div>
+                <div class="sim-stat red" style="grid-column: span 2;">
+                  <span class="val" id="outFund">44.000 VNĐ</span>
+                  <span class="lbl">Quỹ quy đổi chăm lo &amp; vật tư y tế thương binh</span>
+                </div>
+              </div>
+
+              <button type="button" class="btn-lacquer" id="pledgeBtn" style="width: 100%;">
+                Đóng dấu cam kết tái chế 📮
+              </button>
+              <div class="sim-stamp-overlay" id="simStampMsg">
+                ✦ ĐÃ ĐÓNG DẤU TRI ÂN G360° – CẢM ƠN TẤM LÒNG CỦA BẠN! ✦
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: LONG ĐẤT CENTER + 5 VETERAN PORTRAIT/STORY CARDS -->
+      <section id="longdat" class="exhibition-section">
+        <div class="section-header">
+          <span class="section-kicker">✦ Veterans &amp; Us • Thương binh &amp; Chúng ta ✦</span>
+          <h2 data-i18n="sec3Title">Trung tâm Điều dưỡng Thương binh và Người có công Long Đất</h2>
+          <p data-i18n="sec3Desc">
+            Nơi lắng nghe những câu chuyện kiên cường sau chiến tranh và gửi trao sự quan tâm ấm áp từ thế hệ trẻ.
+          </p>
+        </div>
+
+        <div class="khung-moc longdat-banner">
+          <h3>Trung tâm Điều dưỡng Thương binh và Người có công Long Đất</h3>
+          <p style="margin: 0; color: var(--ink-secondary); font-size: 0.92rem;">
+            Ngôi nhà chung chăm sóc, điều dưỡng các cô chú thương binh nặng và người có công với cách mạng.
+          </p>
+          <div class="longdat-facts">
+            <div class="fact-chip">
+              <span>📍 Địa chỉ</span>
+              <strong>826–828 Võ Thị Sáu, Ấp Hải Sơn, xã Long Hải, TP. Hồ Chí Minh</strong>
+            </div>
+            <div class="fact-chip">
+              <span>🌿 Diện tích khuôn viên</span>
+              <strong>38.736 m²</strong>
+            </div>
+            <div class="fact-chip">
+              <span>🎖️ Quy mô chăm sóc</span>
+              <strong>44 thương binh &amp; người có công</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="veterans-grid">
+          <article class="khung-moc vet-card" tabindex="0" role="button"
+            data-vet-title="Liệt nửa người"
+            data-vet-sub="Paralysis of half body"
+            data-vet-story="Những vết thương chiến tranh khiến sinh hoạt hằng ngày gặp nhiều trở ngại, cần sự chăm sóc kiên nhẫn và tận tâm. Quỹ tái chế G360° – RELife hỗ trợ nhu yếu phẩm, vật dụng sinh hoạt chuyên biệt và những buổi thăm hỏi động viên tinh thần định kỳ.">
+            <div class="photo-frame">
+              <img id="imgVet1" src="assets/vet-1.jpg" data-asset-base="assets/vet-1" alt="Thương binh liệt nửa người" />
+              <div class="photo-fallback" style="display:none;"><span>🎖️</span>Thương binh Long Đất</div>
+            </div>
+            <div class="vet-head">
+              <h4>Liệt nửa người</h4>
+              <small>Paralysis of half body</small>
+            </div>
+            <p>Những vết thương chiến tranh khiến sinh hoạt hằng ngày gặp nhiều trở ngại, cần sự chăm sóc kiên nhẫn và tận tâm.</p>
+            <span class="vet-toggle-hint">Xem ảnh &amp; câu chuyện →</span>
+          </article>
+
+          <article class="khung-moc vet-card" tabindex="0" role="button"
+            data-vet-title="Phải dùng xe lăn"
+            data-vet-sub="Has to use a wheelchair"
+            data-vet-story="Những người lính đã để lại một phần thân thể nơi chiến trường để giữ gìn bình yên cho thế hệ hôm nay. Mỗi đóng góp từ chai nhựa giúp bảo dưỡng thiết bị hỗ trợ di chuyển và mang đến những món quà thiết thực cho các chú.">
+            <div class="photo-frame">
+              <img id="imgVet2" src="assets/vet-2.jpg" data-asset-base="assets/vet-2" alt="Thương binh gắn bó với xe lăn" />
+              <div class="photo-fallback" style="display:none;"><span>♿</span>Thương binh Long Đất</div>
+            </div>
+            <div class="vet-head">
+              <h4>Phải dùng xe lăn</h4>
+              <small>Has to use a wheelchair</small>
+            </div>
+            <p>Những người lính đã để lại một phần thân thể nơi chiến trường để giữ gìn bình yên cho thế hệ hôm nay.</p>
+            <span class="vet-toggle-hint">Xem ảnh &amp; câu chuyện →</span>
+          </article>
+
+          <article class="khung-moc vet-card" tabindex="0" role="button"
+            data-vet-title="Mất một cánh tay"
+            data-vet-sub="Lost an arm"
+            data-vet-story="Dù mang thương tật nặng nề, các cô chú vẫn kiên cường tự lập trong từng bữa cơm và sinh hoạt thường nhật. G360° lan tỏa tấm gương nghị lực phi thường của các cô chú đến học sinh, sinh viên qua các hoạt động truyền thông nhân văn.">
+            <div class="photo-frame">
+              <img id="imgVet3" src="assets/vet-3.jpg" data-asset-base="assets/vet-3" alt="Thương binh mất một cánh tay" />
+              <div class="photo-fallback" style="display:none;"><span>❤️</span>Thương binh Long Đất</div>
+            </div>
+            <div class="vet-head">
+              <h4>Mất một cánh tay</h4>
+              <small>Lost an arm</small>
+            </div>
+            <p>Dù mang thương tật nặng nề, các cô chú vẫn kiên cường tự lập trong từng bữa cơm và sinh hoạt thường nhật.</p>
+            <span class="vet-toggle-hint">Xem ảnh &amp; câu chuyện →</span>
+          </article>
+
+          <article class="khung-moc vet-card" tabindex="0" role="button"
+            data-vet-title="Chăm sóc sức khỏe tinh thần"
+            data-vet-sub="Mental health"
+            data-vet-story="Nỗi đau hậu chiến và sự cô đơn tuổi già cần những buổi thăm hỏi, trò chuyện và sẻ chia ấm áp từ thế hệ trẻ. Những lá thư tay từ Hòm thư đỏ Tri ân và các chuyến thăm trực tiếp mang lại nụ cười và sự kết nối thế hệ đầy xúc động.">
+            <div class="photo-frame">
+              <img id="imgVet4" src="assets/vet-4.jpg" data-asset-base="assets/vet-4" alt="Sức khỏe tinh thần thương binh" />
+              <div class="photo-fallback" style="display:none;"><span>🕊️</span>Thương binh Long Đất</div>
+            </div>
+            <div class="vet-head">
+              <h4>Chăm sóc sức khỏe tinh thần</h4>
+              <small>Mental health</small>
+            </div>
+            <p>Nỗi đau hậu chiến và sự cô đơn tuổi già cần những buổi thăm hỏi, trò chuyện và sẻ chia ấm áp từ thế hệ trẻ.</p>
+            <span class="vet-toggle-hint">Xem ảnh &amp; câu chuyện →</span>
+          </article>
+
+          <article class="khung-moc vet-card" tabindex="0" role="button"
+            data-vet-title="Hỗ trợ y tế thường xuyên"
+            data-vet-sub="Medical support"
+            data-vet-story="Các cô chú thương binh cần theo dõi sức khỏe, thăm khám định kỳ, thuốc men và chăm sóc y tế dài lâu khi tuổi tác ngày càng cao. Nguồn quỹ từ hoạt động tái chế ưu tiên bổ sung vật tư y tế, sữa dinh dưỡng và các phần quà chăm sóc sức khỏe.">
+            <div class="photo-frame">
+              <img id="imgVet5" src="assets/vet-5.jpg" data-asset-base="assets/vet-5" alt="Hỗ trợ y tế thương binh" />
+              <div class="photo-fallback" style="display:none;"><span>🏥</span>Thương binh Long Đất</div>
+            </div>
+            <div class="vet-head">
+              <h4>Hỗ trợ y tế thường xuyên</h4>
+              <small>Medical support</small>
+            </div>
+            <p>Cần theo dõi sức khỏe, thăm khám định kỳ, thuốc men và chăm sóc y tế dài lâu khi tuổi tác ngày càng cao.</p>
+            <span class="vet-toggle-hint">Xem ảnh &amp; câu chuyện →</span>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECTION 4: IMPACT & FUTURE ACTIVITIES -->
+      <section id="impact" class="exhibition-section">
+        <div class="section-header">
+          <span class="section-kicker">✦ Impact &amp; Future Activities ✦</span>
+          <h2 data-i18n="sec4Title">3 Giá trị Cốt lõi G360° Kiến tạo</h2>
+          <p data-i18n="sec4Desc">
+            Ba trụ cột bền vững kết nối hành động bảo vệ môi trường với lòng biết ơn và trách nhiệm xã hội.
+          </p>
+        </div>
+
+        <div class="impact-grid">
+          <article class="khung-moc impact-card">
+            <div class="impact-icon env">🌱</div>
+            <span class="en-title">Environmental Value</span>
+            <h3>Giá trị Môi trường</h3>
+            <p>Gia tăng lượng rác thải được thu gom và tái chế đúng cách, góp phần giảm thiểu ô nhiễm rác thải nhựa và lan tỏa lối sống xanh.</p>
+          </article>
+
+          <article class="khung-moc impact-card">
+            <div class="impact-icon hum">🧡</div>
+            <span class="en-title">Humanitarian Value</span>
+            <h3>Giá trị Nhân văn</h3>
+            <p>Chuyển hóa nguồn thu từ hoạt động tái chế thành những phần quà và hỗ trợ thiết thực gửi tới những người có công với đất nước.</p>
+          </article>
+
+          <article class="khung-moc impact-card">
+            <div class="impact-icon soc">🤝</div>
+            <span class="en-title">Social Value</span>
+            <h3>Giá trị Xã hội</h3>
+            <p>Xây dựng cầu nối cộng đồng, lan tỏa tinh thần sẻ chia, lòng biết ơn và nâng cao trách nhiệm xã hội của thế hệ trẻ.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECTION 5: HÒM THƯ ĐỎ TRI ÂN -->
+      <section id="mailbox" class="exhibition-section">
+        <div class="section-header">
+          <span class="section-kicker">✦ Gratitude Mailbox • Hòm thư Tri ân ✦</span>
+          <h2 data-i18n="sec5Title">Gửi lời tri ân tới 44 Thương binh Long Đất</h2>
+          <p data-i18n="sec5Desc">
+            Viết vài dòng nhắn gửi yêu thương. Lá thư của bạn sẽ theo cánh máy bay giấy, đóng dấu bưu điện đỏ và lưu lại trên bức tường giấy dó này.
+          </p>
+        </div>
+
+        <div class="tribute-layout">
+          <div class="khung-moc mailbox-form-card">
+            <h3 style="margin: 0 0 14px; font-size: 1.25rem; color: var(--son-red);">📮 Viết bưu thiếp tri ân</h3>
+            <form id="tributeForm">
+              <div class="form-group">
+                <label for="senderName">Tên hoặc nhóm của bạn</label>
+                <input type="text" id="senderName" class="form-input" placeholder="Ví dụ: Minh Anh – Học sinh TP.HCM" maxlength="60" required />
+              </div>
+              <div class="form-group">
+                <label for="senderMsg">Lời chúc / Lời tri ân</label>
+                <textarea id="senderMsg" class="form-input" placeholder="Cháu kính chúc các cô chú thương binh luôn mạnh khỏe và bình an..." maxlength="320" required></textarea>
+              </div>
+              <button type="submit" class="btn-lacquer" style="width: 100%;">
+                Gửi bưu thiếp theo máy bay giấy ✈️
+              </button>
+            </form>
+
+            <svg id="flyingPlaneFx" class="flying-plane-fx" width="44" height="34" viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M58 6L6 22l18 7 34-23z" />
+              <path d="M24 29v12l9-8" />
+              <path d="M24 29l17 8 17-31" />
+            </svg>
+          </div>
+
+          <div>
+            <div id="tributeWall" class="tribute-wall" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FOOTER (Clean Production Version) -->
+      <footer class="khung-moc site-footer">
+        <h2>Cảm ơn bạn đã đồng hành!</h2>
+        <p style="margin: 0 0 8px; font-family: 'Lora', Georgia, serif; font-style: italic; color: var(--ink-primary);">
+          “Tự do hoà bình không phải dễ, có được bây giờ cố gắng mà giữ” — Trung uý Quách Minh Sơn
+        </p>
+        <p style="margin: 0; color: var(--ink-secondary); max-width: 560px; margin-inline: auto; font-size: 0.92rem;">
+          Thank you for watching • Dự án cộng đồng <strong>G360° – RELife</strong> tái chế chai nhựa vì nghĩa tình tri ân.
+        </p>
+
+        <div class="footer-email-row">
+          <span>✉️ <a class="footer-email-link" href="mailto:contact.g36relife@gmail.com">contact.g36relife@gmail.com</a></span>
+          <button type="button" class="craft-btn" id="copyEmailBtn" style="padding: 6px 12px; font-size: 0.8rem;">
+            Sao chép email
+          </button>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Fullscreen Lightbox Modal for Veteran Stories -->
+  <div id="vetLightbox" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <div class="khung-moc lightbox-dialog">
+      <button type="button" class="lightbox-close" id="lbCloseBtn" aria-label="Đóng cửa sổ">✕</button>
+      <div class="lightbox-img-wrap" id="lbImgWrap"></div>
+      <small id="lbSub" style="color: var(--nghe-gold); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;"></small>
+      <h3 id="lbTitle" style="margin: 4px 0 10px; font-size: 1.4rem; color: var(--son-red);"></h3>
+      <p id="lbStory" style="margin: 0; color: var(--ink-secondary); font-size: 0.94rem;"></p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastNotice" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. TOAST HELPER
+         ---------------------------------------------------------------------- */
+      const toastEl = document.getElementById('toastNotice');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
+      }
+
+      /* ----------------------------------------------------------------------
+         2. SMART RELATIVE IMAGE EXTENSION FALLBACK (.jpg -> .png -> .jpeg -> .webp)
+         ---------------------------------------------------------------------- */
+      const fallbackLogoSvg =
+        'data:image/svg+xml;charset=UTF-8,' +
+        encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+            <defs>
+              <radialGradient id="g" cx="50%" cy="35%" r="68%">
+                <stop offset="0%" stop-color="#FFE49E"/>
+                <stop offset="58%" stop-color="#D18834"/>
+                <stop offset="100%" stop-color="#8C1D2A"/>
+              </radialGradient>
+            </defs>
+            <circle cx="100" cy="100" r="100" fill="url(#g)"/>
+            <circle cx="100" cy="100" r="88" fill="none" stroke="#FFF6DF" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.7"/>
+            <path d="M38 124 C56 154 84 162 100 162 C116 162 144 154 162 124 C140 136 120 140 100 140 C80 140 60 136 38 124 Z" fill="#FFF3D6" opacity="0.92"/>
+            <polygon points="100,42 105,56 120,56 108,65 112,79 100,70 88,79 92,65 80,56 95,56" fill="#FFE49E" opacity="0.9"/>
+            <text x="100" y="106" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="700" font-size="30">G360°</text>
+            <text x="100" y="130" text-anchor="middle" fill="#FFE49E" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="22">RELife</text>
+          </svg>`
+        );
+
+      const fallbackExts = ['.png', '.jpeg', '.webp'];
+
+      document.querySelectorAll('img[data-asset-base]').forEach(img => {
+        const base = img.getAttribute('data-asset-base');
+        let attempt = 0;
+
+        img.addEventListener('load', function () {
+          if (img.id === 'heroBgPhoto') img.classList.add('loaded');
+        });
+
+        img.addEventListener('error', function () {
+          if (attempt < fallbackExts.length) {
+            img.src = base + fallbackExts[attempt++];
+          } else if (img.classList.contains('site-logo-img')) {
+            if (img.src !== fallbackLogoSvg) img.src = fallbackLogoSvg;
+          } else if (img.id === 'heroBgPhoto') {
+            img.classList.remove('loaded');
+            img.style.display = 'none';
+          } else {
+            img.style.display = 'none';
+            if (img.nextElementSibling && img.nextElementSibling.classList.contains('photo-fallback')) {
+              img.nextElementSibling.style.display = 'block';
+            }
+          }
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         3. BACKGROUND MUSIC PLAYER (assets/music.mp3, gentle volume 0.45)
+         ---------------------------------------------------------------------- */
+      const bgMusic = document.getElementById('bgMusic');
+      bgMusic.volume = 0.45;
+
+      function setMusicUI(playing) {
+        document.querySelectorAll('[data-action="toggle-music"]').forEach(btn => {
+          btn.classList.toggle('music-playing', playing);
+          const icon = btn.querySelector('.music-icon');
+          if (icon) icon.textContent = playing ? '⏸️' : '🎵';
+        });
+      }
+
+      function tryPlayMusic(silentFail) {
+        if (!bgMusic.paused) return;
+        const p = bgMusic.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => setMusicUI(true)).catch(() => {
+            setMusicUI(false);
+            if (!silentFail) {
+              showToast('Đảm bảo file assets/music.mp3 đã có trong thư mục dự án.');
+            }
+          });
+        }
+      }
+
+      document.querySelectorAll('[data-action="toggle-music"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!bgMusic.paused) {
+            bgMusic.pause();
+            setMusicUI(false);
+          } else {
+            tryPlayMusic(false);
+          }
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         4. CLEAN INTRO -> MAIN TRANSITION (AUTO-PLAYS MUSIC, ZERO OVERLAP)
+         ---------------------------------------------------------------------- */
+      const introScreen = document.getElementById('introScreen');
+      const mainApp = document.getElementById('mainApp');
+
+      function enterMainSite(targetSelector) {
+        if (introScreen.style.display === 'none') return;
+        tryPlayMusic(true); // Start background music gracefully on user interaction
+
+        introScreen.classList.add('fading-out');
+        mainApp.classList.add('active');
+        mainApp.setAttribute('aria-hidden', 'false');
+
+        setTimeout(() => {
+          introScreen.style.display = 'none';
+          document.body.classList.remove('intro-open');
+          requestAnimationFrame(() => {
+            mainApp.classList.add('visible');
+            if (targetSelector) {
+              const el = document.querySelector(targetSelector);
+              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          });
+        }, 420);
+      }
+
+      document.getElementById('enterSiteBtn').addEventListener('click', () => enterMainSite('#meanings'));
+      document.querySelectorAll('[data-enter-target]').forEach(btn => {
+        btn.addEventListener('click', () => enterMainSite(btn.getAttribute('data-enter-target')));
+      });
+
+      /* ----------------------------------------------------------------------
+         5. THEME, MOTION & BILINGUAL (VI / EN) TOGGLES
+         ---------------------------------------------------------------------- */
+      function syncThemeUI() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        document.querySelectorAll('.theme-icon').forEach(el => { el.textContent = isDark ? '🌙' : '☀️'; });
+        document.querySelectorAll('.theme-label').forEach(el => { el.textContent = isDark ? 'Tối' : 'Sáng'; });
+      }
+      syncThemeUI();
+
+      document.querySelectorAll('[data-action="toggle-theme"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          try { localStorage.setItem('g360_theme', next); } catch (e) {}
+          syncThemeUI();
+        });
+      });
+
+      let reducedMotion = false;
+      document.querySelectorAll('[data-action="toggle-motion"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          reducedMotion = !reducedMotion;
+          document.body.classList.toggle('reduced-motion', reducedMotion);
+          document.querySelectorAll('.motion-icon').forEach(el => { el.textContent = reducedMotion ? '⏸️' : '✨'; });
+          showToast(reducedMotion ? 'Đã tạm dừng chuyển động nền' : 'Đã bật chuyển động nền');
+        });
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        document.body.classList.toggle('paused-motion', document.hidden);
+      });
+
+      // Bilingual VI / EN dictionary
+      const i18n = {
+        vi: {
+          music: 'Nhạc nền',
+          motion: 'Chuyển động',
+          introKicker: 'Dự án Cộng đồng • Tái chế vì Tri ân',
+          introTitle: 'Biến chai nhựa thành nghĩa tình gửi người có công',
+          introDesc: 'G360° – RELife là dự án cộng đồng thu gom và tái chế chai nhựa, giấy báo, lon nhôm — chuyển hóa rác thải thành những đóng góp thiết thực chăm lo cho 44 thương binh tại Trung tâm Điều dưỡng Long Đất.',
+          introCtaPrimary: 'Khám phá hành trình →',
+          introCtaSecondary: '🃏 Xem trước thẻ lật 3D',
+          navMeanings: 'Ý nghĩa',
+          navProcess: 'Quy trình',
+          navLongdat: 'Long Đất',
+          navImpact: 'Tác động',
+          navMailbox: 'Hòm thư Tri ân',
+          sec1Title: '4 Thông điệp gửi trao từ Hòm thư G360°',
+          sec1Desc: 'Chạm vào từng tấm thiệp sơn mài bên dưới để lật mở ý nghĩa và đóng dấu bưu điện tri ân cho hành trình tái chế vì cộng đồng.',
+          sec2Title: 'Hành trình Xanh → Giá trị Nhân văn',
+          sec2Desc: 'Thu gom tận nơi, phân loại minh bạch và chuyển hóa 100% nguồn thu thành nghĩa tình gửi Trung tâm Điều dưỡng Long Đất.',
+          sec3Title: 'Trung tâm Điều dưỡng Thương binh và Người có công Long Đất',
+          sec3Desc: 'Nơi lắng nghe những câu chuyện kiên cường sau chiến tranh và gửi trao sự quan tâm ấm áp từ thế hệ trẻ.',
+          sec4Title: '3 Giá trị Cốt lõi G360° Kiến tạo',
+          sec4Desc: 'Ba trụ cột bền vững kết nối hành động bảo vệ môi trường với lòng biết ơn và trách nhiệm xã hội.',
+          sec5Title: 'Gửi lời tri ân tới 44 Thương binh Long Đất',
+          sec5Desc: 'Viết vài dòng nhắn gửi yêu thương. Lá thư của bạn sẽ theo cánh máy bay giấy, đóng dấu bưu điện đỏ và lưu lại trên bức tường giấy dó này.'
+        },
+        en: {
+          music: 'Music',
+          motion: 'Motion',
+          introKicker: 'Community Project • Recycle for Gratitude',
+          introTitle: 'Turning Plastic Bottles into Care for War Veterans',
+          introDesc: 'G360° – RELife collects and recycles plastic bottles, paper, and aluminum cans — transforming waste into meaningful donations supporting 44 war veterans at Long Đất Nursing Center.',
+          introCtaPrimary: 'Explore the Journey →',
+          introCtaSecondary: '🃏 Preview 3D Flip Cards',
+          navMeanings: 'Meanings',
+          navProcess: 'Process',
+          navLongdat: 'Long Đất',
+          navImpact: 'Impact',
+          navMailbox: 'Gratitude Box',
+          sec1Title: '4 Core Messages from the G360° Mailbox',
+          sec1Desc: 'Tap each lacquer-red card below to reveal its meaning and stamp it with our gratitude postmark.',
+          sec2Title: 'Green Action → Humanitarian Values',
+          sec2Desc: 'Door-to-door collection, transparent sorting, and 100% of proceeds donated to Long Đất Nursing Center.',
+          sec3Title: 'Long Đất Nursing Center for War Veterans',
+          sec3Desc: 'Listening to stories of resilience and sharing warmth from the younger generation.',
+          sec4Title: '3 Core Values Created by G360°',
+          sec4Desc: 'Connecting environmental protection with gratitude and social responsibility.',
+          sec5Title: 'Send Gratitude to 44 Long Đất Veterans',
+          sec5Desc: 'Write a heartfelt postcard. Your note will fly via paper plane and stay pinned on our handcrafted paper wall.'
+        }
+      };
+
+      let currentLang = 'vi';
+      document.querySelectorAll('[data-action="toggle-lang"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentLang = currentLang === 'vi' ? 'en' : 'vi';
+          document.documentElement.lang = currentLang;
+          document.querySelectorAll('.lang-label').forEach(el => { el.textContent = currentLang.toUpperCase(); });
+          document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (i18n[currentLang][key]) el.textContent = i18n[currentLang][key];
+          });
+          showToast(currentLang === 'vi' ? 'Đã chuyển sang Tiếng Việt' : 'Switched to English');
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         6. 3D FLIP CARDS, CALCULATOR, VETERAN LIGHTBOX & TRIBUTE WALL
+         ---------------------------------------------------------------------- */
+      const flipCards = Array.from(document.querySelectorAll('.flip-card'));
+      flipCards.forEach(card => {
+        const toggle = () => {
+          const flipped = card.classList.toggle('flipped');
+          card.setAttribute('aria-pressed', String(flipped));
+        };
+        card.addEventListener('click', toggle);
+        card.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+        });
+      });
+      document.getElementById('flipAllBtn').addEventListener('click', () => {
+        const allFlipped = flipCards.every(c => c.classList.contains('flipped'));
+        flipCards.forEach(c => {
+          c.classList.toggle('flipped', !allFlipped);
+          c.setAttribute('aria-pressed', String(!allFlipped));
+        });
+      });
+
+      // Impact Calculator
+      const rB = document.getElementById('rangeBottles');
+      const rP = document.getElementById('rangePaper');
+      const rC = document.getElementById('rangeCans');
+      function updateCalc() {
+        const b = +rB.value, p = +rP.value, c = +rC.value;
+        document.getElementById('valBottles').textContent = b + ' chai';
+        document.getElementById('valPaper').textContent = p + ' kg';
+        document.getElementById('valCans').textContent = c + ' lon';
+        document.getElementById('outPlastic').textContent = (b * 0.025 + p + c * 0.015).toFixed(1) + ' kg';
+        document.getElementById('outCo2').textContent = (b * 0.08 + p * 0.9 + c * 0.14).toFixed(1) + ' kg';
+        document.getElementById('outFund').textContent = (b * 250 + p * 4000 + c * 700).toLocaleString('vi-VN') + ' VNĐ';
+      }
+      [rB, rP, rC].forEach(el => el.addEventListener('input', updateCalc));
+      updateCalc();
+
+      document.getElementById('pledgeBtn').addEventListener('click', () => {
+        const stamp = document.getElementById('simStampMsg');
+        stamp.classList.remove('show');
+        void stamp.offsetWidth;
+        stamp.classList.add('show');
+        showToast('Đã đóng dấu cam kết tái chế cùng G360° – RELife!');
+      });
+
+      // Veteran Story Lightbox Modal
+      const vetLightbox = document.getElementById('vetLightbox');
+      const lbImgWrap = document.getElementById('lbImgWrap');
+      const lbTitle = document.getElementById('lbTitle');
+      const lbSub = document.getElementById('lbSub');
+      const lbStory = document.getElementById('lbStory');
+
+      function openVetLightbox(card) {
+        lbTitle.textContent = card.getAttribute('data-vet-title') || '';
+        lbSub.textContent = card.getAttribute('data-vet-sub') || '';
+        lbStory.textContent = card.getAttribute('data-vet-story') || '';
+        lbImgWrap.innerHTML = '';
+
+        const img = card.querySelector('img');
+        if (img && img.style.display !== 'none' && img.complete && img.naturalWidth > 0) {
+          const clone = document.createElement('img');
+          clone.src = img.src;
+          clone.alt = img.alt;
+          lbImgWrap.appendChild(clone);
+        } else {
+          const fb = document.createElement('div');
+          fb.className = 'photo-fallback';
+          fb.innerHTML = '<span>🎖️</span>Trung tâm Điều dưỡng Thương binh Long Đất';
+          lbImgWrap.appendChild(fb);
+        }
+        vetLightbox.classList.add('open');
+      }
+
+      function closeVetLightbox() {
+        vetLightbox.classList.remove('open');
+      }
+
+      document.querySelectorAll('.vet-card').forEach(card => {
+        card.addEventListener('click', () => openVetLightbox(card));
+        card.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openVetLightbox(card); }
+        });
+      });
+
+      document.getElementById('lbCloseBtn').addEventListener('click', closeVetLightbox);
+      vetLightbox.addEventListener('click', e => {
+        if (e.target === vetLightbox) closeVetLightbox();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && vetLightbox.classList.contains('open')) closeVetLightbox();
+      });
+
+      // Tribute Wall (localStorage)
+      const STORAGE_KEY = 'g360_tributes_v2';
+      const defaultTributes = [
+        { name: 'Trung uý Quách Minh Sơn', msg: 'Tự do hoà bình không phải dễ, có được bây giờ cố gắng mà giữ.', stamp: 'Lời nhắn lịch sử' },
+        { name: 'Nhóm G360° – RELife', msg: 'Chúng cháu xin gửi những chai nhựa nhỏ bé được tái sinh thành tấm lòng tri ân tới 44 cô chú thương binh tại Trung tâm Long Đất.', stamp: 'G360° • Long Hải' }
+      ];
+      let tributes = defaultTributes;
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) tributes = JSON.parse(saved);
+      } catch (e) {}
+
+      const tributeWall = document.getElementById('tributeWall');
+      function renderTributes(highlightFirst) {
+        tributeWall.innerHTML = '';
+        tributes.forEach((item, idx) => {
+          const card = document.createElement('article');
+          card.className = 'postcard-item' + (highlightFirst && idx === 0 ? ' newly-added' : '');
+          const p = document.createElement('p');
+          p.className = 'postcard-msg';
+          p.textContent = '“' + item.msg + '”';
+          const meta = document.createElement('div');
+          meta.className = 'postcard-meta';
+          const author = document.createElement('span');
+          author.textContent = '— ' + item.name;
+          const stamp = document.createElement('span');
+          stamp.className = 'postcard-stamp-mini';
+          stamp.textContent = item.stamp || 'G360° Tri ân';
+          meta.append(author, stamp);
+          card.append(p, meta);
+          tributeWall.appendChild(card);
+        });
+      }
+      renderTributes(false);
+
+      document.getElementById('tributeForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('senderName').value.trim();
+        const msg = document.getElementById('senderMsg').value.trim();
+        if (!name || !msg) return;
+        tributes.unshift({ name, msg, stamp: 'Mới gửi ✈️' });
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(tributes.slice(0, 20))); } catch (err) {}
+        renderTributes(true);
+        e.target.reset();
+        const plane = document.getElementById('flyingPlaneFx');
+        plane.classList.remove('launch');
+        void plane.offsetWidth;
+        plane.classList.add('launch');
+        showToast('Lá thư tri ân của bạn đã được gửi đi! ✈️');
+      });
+
+      /* ----------------------------------------------------------------------
+         7. FOOTER: COPY EMAIL
+         ---------------------------------------------------------------------- */
+      document.getElementById('copyEmailBtn').addEventListener('click', () => {
+        const email = 'contact.g36relife@gmail.com';
+        const ta = document.createElement('textarea');
+        ta.value = email;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('Đã sao chép: ' + email); }
+        catch (err) { showToast('Email: ' + email); }
+        document.body.removeChild(ta);
+      });
+    })();
+  </script>
+</body>
+</html>
