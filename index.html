@@ -1,0 +1,3440 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>G360° – RELife 3D | Hành trình Tái chế &amp; Triển lãm Tri ân</title>
+
+  <!-- Google Fonts: Vietnamese-first typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,600;0,700;1,500&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & BASE LAYOUT
+       ========================================================================== */
+    :root {
+      --paper-bg: #F7F0DE;
+      --paper-elevated: #FFFDF7;
+      --paper-light-glass: rgba(252, 247, 234, 0.94);
+      --wood-border: #C4A97E;
+      --ink-dark: #22342A;
+      --ink-muted: #4C5F53;
+      --son-red: #9E2835;
+      --son-red-dark: #741A25;
+      --com-green: #2F7D50;
+      --gold-light: #FFE6A3;
+      --gold-mid: #D99B38;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #14221B;
+      color: var(--ink-dark);
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Lora', Georgia, serif;
+      line-height: 1.3;
+    }
+
+    #canvasContainer {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+    #gameCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* ==========================================================================
+       2. START SCREEN OVERLAY & BUTTONS
+       ========================================================================== */
+    #startOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background:
+        radial-gradient(circle at 50% 28%, rgba(47, 125, 80, 0.25), rgba(14, 26, 20, 0.88)),
+        rgba(14, 24, 19, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    #startOverlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .start-card {
+      width: min(620px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--paper-light-glass);
+      color: var(--ink-dark);
+      border: 2px solid var(--wood-border);
+      border-radius: 22px;
+      padding: 28px 26px;
+      text-align: center;
+      box-shadow:
+        inset 0 0 0 3px var(--paper-bg),
+        0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(158, 40, 53, 0.12);
+      color: var(--son-red);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .start-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .start-top-bar .brand-badge {
+      margin-bottom: 0;
+    }
+    .lang-pill-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--wood-border);
+      background: var(--paper-bg);
+      color: var(--ink-dark);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.14s ease;
+    }
+    .lang-pill-btn:hover {
+      background: #ECE1C6;
+      transform: translateY(-1px);
+    }
+
+    .start-card h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.32rem, 2.75vw, 1.78rem);
+      color: var(--son-red);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 10px;
+      margin: 18px 0 22px;
+      text-align: left;
+    }
+    .ctrl-box {
+      background: var(--paper-bg);
+      border: 1.5px solid var(--wood-border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 0.8rem;
+      line-height: 1.48;
+      color: var(--ink-muted);
+    }
+    .ctrl-box strong {
+      display: block;
+      color: var(--ink-dark);
+      margin-bottom: 4px;
+      font-size: 0.85rem;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #FFFDF7;
+      border: 1px solid #B89D72;
+      box-shadow: 0 2px 0 #B89D72;
+      font-weight: 700;
+      font-size: 0.74rem;
+      color: var(--ink-dark);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 26px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 230, 163, 0.5);
+      background: linear-gradient(180deg, #B93544 0%, #9E2835 60%, #741A25 100%);
+      color: #FFFDF7;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #4D1018, 0 8px 20px rgba(116, 26, 37, 0.35);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.2s ease;
+    }
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+    }
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #4D1018, 0 3px 8px rgba(116, 26, 37, 0.3);
+    }
+    .btn-primary:disabled {
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 20px;
+      border-radius: 12px;
+      border: 1.5px solid var(--wood-border);
+      background: var(--paper-bg);
+      color: var(--ink-dark);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #B69B70;
+      transition: transform 0.14s ease, background-color 0.2s ease;
+    }
+    .btn-secondary:hover {
+      background: #ECE1C6;
+      transform: translateY(-1px);
+    }
+    .btn-secondary:active {
+      transform: translateY(2px);
+    }
+
+    /* ==========================================================================
+       3. IN-GAME HUD, CROSSHAIR, MINIMAP & TOAST
+       ========================================================================== */
+    #hud {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    #hud.active {
+      opacity: 1;
+    }
+
+    .hud-top-left {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      max-width: min(440px, calc(100vw - 180px));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hud-panel {
+      background: rgba(20, 34, 27, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 230, 163, 0.42);
+      border-radius: 14px;
+      padding: 10px 14px;
+      color: #FFFDF7;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+    .mission-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--gold-light);
+      margin-bottom: 3px;
+    }
+    .mission-text {
+      font-size: 0.86rem;
+      line-height: 1.4;
+      color: #F7F0DE;
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(20, 34, 27, 0.84);
+      border: 1.5px solid rgba(255, 230, 163, 0.36);
+      color: #FFFDF7;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.24);
+    }
+    .stat-pill.money {
+      border-color: rgba(255, 214, 102, 0.72);
+      color: var(--gold-light);
+    }
+    .stat-pill.holding {
+      display: none;
+      background: rgba(158, 40, 53, 0.9);
+      border-color: var(--gold-light);
+      color: #FFFDF7;
+    }
+    .stat-pill.holding.show {
+      display: inline-flex;
+    }
+
+    .hud-top-right {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+    .hud-icon-btn {
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 230, 163, 0.42);
+      background: rgba(20, 34, 27, 0.84);
+      color: #FFFDF7;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: background-color 0.2s ease, transform 0.14s ease;
+    }
+    .hud-icon-btn:hover {
+      background: rgba(47, 125, 80, 0.86);
+      transform: translateY(-1px);
+    }
+
+    .minimap-wrap {
+      width: 130px;
+      height: 158px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 230, 163, 0.55);
+      background: rgba(16, 28, 22, 0.88);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+    }
+    #minimapCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #crosshair {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 253, 247, 0.82);
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.55);
+      transform: translate(-50%, -50%);
+      transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+    }
+    #crosshair.highlight {
+      transform: translate(-50%, -50%) scale(1.45);
+      border-color: var(--gold-light);
+      background: rgba(255, 230, 163, 0.28);
+    }
+
+    #interactPrompt {
+      position: absolute;
+      left: 50%;
+      bottom: 16%;
+      transform: translate(-50%, 10px);
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: rgba(20, 34, 27, 0.9);
+      border: 1.5px solid var(--gold-light);
+      color: #FFFDF7;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+      opacity: 0;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+    #interactPrompt.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    .key-badge {
+      display: inline-grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--gold-light);
+      color: #2B1A12;
+      font-weight: 800;
+      font-size: 0.84rem;
+      flex-shrink: 0;
+    }
+
+    .bottom-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(16, 28, 22, 0.72);
+      color: rgba(247, 240, 222, 0.9);
+      font-size: 0.76rem;
+      font-weight: 600;
+      white-space: nowrap;
+      max-width: 94vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #toastNotice {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translate(-50%, -16px);
+      z-index: 160;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(158, 40, 53, 0.95);
+      border: 1.5px solid var(--gold-light);
+      color: #FFFDF7;
+      font-size: 0.86rem;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      max-width: 92vw;
+      text-align: center;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #toastNotice.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* ==========================================================================
+       4. MOBILE / TOUCH CONTROLS & LANDSCAPE LOCK OVERLAY
+       ========================================================================== */
+    .touch-controls {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+    }
+    body.touch-device .touch-controls {
+      display: block;
+    }
+    body.touch-device .bottom-hint,
+    body.touch-device #fpsLockBtn {
+      display: none;
+    }
+
+    /* Virtual Analog Joystick (Bottom-Left) */
+    .joystick-zone {
+      position: absolute;
+      bottom: 20px;
+      left: 22px;
+      width: 132px;
+      height: 132px;
+      pointer-events: auto;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .joystick-base {
+      position: relative;
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(25, 42, 34, 0.48) 0%, rgba(18, 30, 24, 0.78) 100%);
+      border: 2px solid rgba(255, 230, 163, 0.55);
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.4), 0 8px 20px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .joystick-base::after {
+      content: "";
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(255, 230, 163, 0.4);
+      pointer-events: none;
+    }
+    .joystick-stick {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #FFE49E 0%, #D99B38 65%, #A66E1B 100%);
+      border: 2px solid #FFFDF7;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.08s ease-out;
+    }
+    .joystick-zone.active .joystick-stick {
+      transition: none;
+    }
+
+    /* Touch Interact Button (Bottom-Right) */
+    .touch-action-btn {
+      position: absolute;
+      bottom: 28px;
+      right: 26px;
+      pointer-events: auto;
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(255, 230, 163, 0.65);
+      background: linear-gradient(180deg, rgba(168, 48, 60, 0.85), rgba(110, 24, 34, 0.92));
+      color: #FFFDF7;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 1.15rem;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      line-height: 1.1;
+      touch-action: none;
+      opacity: 0.78;
+      transition: transform 0.14s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+    .touch-action-btn.ready {
+      opacity: 1;
+      border-color: var(--gold-light);
+      background: linear-gradient(180deg, #CF3F4E, #94202D);
+      box-shadow: 0 0 0 5px rgba(255, 230, 163, 0.28), 0 10px 26px rgba(0, 0, 0, 0.5);
+      animation: touchBtnPulse 1.3s ease-in-out infinite;
+    }
+    .touch-action-btn:active {
+      transform: scale(0.92);
+    }
+    @keyframes touchBtnPulse {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(255, 230, 163, 0.25), 0 10px 26px rgba(0, 0, 0, 0.5); }
+      50% { box-shadow: 0 0 0 10px rgba(255, 230, 163, 0.42), 0 10px 26px rgba(0, 0, 0, 0.5); }
+    }
+
+    /* Rotate-to-Landscape Overlay (Mobile Portrait Only) */
+    #rotateOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(47, 125, 80, 0.28), rgba(14, 24, 19, 0.97)),
+        linear-gradient(160deg, #15251D 0%, #241817 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      text-align: center;
+    }
+    body.touch-device.is-portrait #rotateOverlay {
+      display: flex;
+    }
+    .rotate-card {
+      width: min(360px, 100%);
+      background: var(--paper-light-glass);
+      color: var(--ink-dark);
+      border: 2px solid var(--wood-border);
+      border-radius: 22px;
+      padding: 28px 22px;
+      box-shadow: inset 0 0 0 3px var(--paper-bg), 0 22px 54px rgba(0, 0, 0, 0.55);
+    }
+    .rotate-phone-icon {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 14px;
+      color: var(--son-red);
+      animation: rotatePhoneHint 2.1s ease-in-out infinite;
+    }
+    @keyframes rotatePhoneHint {
+      0%, 18% { transform: rotate(0deg); }
+      45%, 75% { transform: rotate(-90deg); }
+      100% { transform: rotate(0deg); }
+    }
+    .rotate-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.3rem;
+      color: var(--son-red);
+    }
+    .rotate-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--ink-muted);
+    }
+
+    /* ==========================================================================
+       5. MODALS (WRONG BIN, TICKET BOOTH, ARTWORK STORY DETAIL)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(12, 22, 17, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+      animation: modalFade 0.22s ease;
+    }
+    @keyframes modalFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: min(560px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--paper-elevated);
+      color: var(--ink-dark);
+      border: 2px solid var(--wood-border);
+      border-radius: 20px;
+      padding: 24px;
+      position: relative;
+      box-shadow:
+        inset 0 0 0 3px var(--paper-bg),
+        0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid var(--wood-border);
+      background: var(--paper-bg);
+      color: var(--ink-dark);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .modal-close:hover {
+      background: #E7DBBE;
+    }
+
+    /* Ticket Visual Design */
+    .ticket-stub {
+      margin: 16px 0 20px;
+      padding: 18px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #9E2835 0%, #6F1924 100%);
+      color: #FFF8EB;
+      border: 2px dashed rgba(255, 230, 163, 0.75);
+      text-align: left;
+      position: relative;
+    }
+    .ticket-stub small {
+      color: var(--gold-light);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+    .ticket-stub h3 {
+      margin: 4px 0 8px;
+      font-size: 1.25rem;
+      color: #FFFDF7;
+    }
+    .ticket-price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      margin-top: 10px;
+      border-top: 1px dashed rgba(255, 230, 163, 0.45);
+      font-weight: 700;
+    }
+
+    /* Artwork Story Modal */
+    .story-photo-wrap {
+      width: 100%;
+      height: 260px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--wood-border);
+      background: #23332B;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .story-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .story-meta {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--com-green);
+      background: rgba(47, 125, 80, 0.12);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .story-title {
+      margin: 0 0 4px;
+      font-size: 1.42rem;
+      color: var(--son-red);
+    }
+    .story-sub {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #9A6820;
+      margin-bottom: 12px;
+    }
+    .story-body {
+      font-size: 0.94rem;
+      line-height: 1.65;
+      color: var(--ink-dark);
+      margin: 0 0 14px;
+    }
+    .story-impact-note {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #EFE6CE;
+      border-left: 4px solid var(--son-red);
+      font-size: 0.87rem;
+      color: var(--ink-dark);
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .minimap-wrap { width: 96px; height: 118px; }
+      .story-photo-wrap { height: 195px; }
+      .hud-top-left { max-width: calc(100vw - 122px); }
+    }
+
+    /* Compact HUD layout for mobile landscape screens */
+    @media (max-height: 520px) {
+      .hud-top-left { top: 8px; left: 10px; gap: 5px; max-width: min(320px, 52vw); }
+      .hud-panel { padding: 7px 11px; border-radius: 11px; }
+      .mission-label { font-size: 0.64rem; }
+      .mission-text { font-size: 0.78rem; }
+      .stat-pill { padding: 4px 9px; font-size: 0.74rem; }
+      .hud-top-right { top: 8px; right: 10px; gap: 5px; }
+      .minimap-wrap { width: 86px; height: 104px; }
+      .joystick-zone { bottom: 14px; left: 16px; width: 116px; height: 116px; }
+      .joystick-base { width: 104px; height: 104px; }
+      .joystick-stick { width: 44px; height: 44px; }
+      .touch-action-btn { bottom: 18px; right: 18px; width: 76px; height: 76px; font-size: 1.05rem; }
+      #interactPrompt { bottom: 12%; padding: 7px 14px; font-size: 0.82rem; }
+      .story-photo-wrap { height: 150px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background Music Audio Element (assets/music.mp3) -->
+  <audio id="bgMusic" loop preload="auto">
+    <source src="assets/music.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- 3D Viewport Container -->
+  <div id="canvasContainer">
+    <canvas id="gameCanvas"></canvas>
+  </div>
+
+  <!-- ========================================================================
+       START SCREEN OVERLAY
+       ======================================================================== -->
+  <div id="startOverlay">
+    <div class="start-card">
+      <div class="start-top-bar">
+        <div class="brand-badge" id="startBadge">✦ G360° – RELife • Trải nghiệm 3D ✦</div>
+        <button type="button" class="lang-pill-btn" id="startLangBtn" title="Đổi ngôn ngữ / Switch Language">
+          🌐 <span class="lang-code">EN</span>
+        </button>
+      </div>
+      <h1 id="startTitle">Hành trình Tái chế &amp; Triển lãm Tri ân</h1>
+      <p id="startDesc" style="margin: 0; font-size: 0.92rem; color: var(--ink-muted); line-height: 1.6;">
+        Hãy dọn sạch <strong>8 món rác</strong> trong khu công viên và bỏ vào đúng thùng <strong>Tái chế</strong> hoặc <strong>Không tái chế</strong>. Khi hoàn thành, bạn sẽ nhận được <strong>20.000 VNĐ</strong> để mua vé bước vào <strong>Phòng Triển Lãm Tranh Thương Binh Long Đất</strong>.
+      </p>
+
+      <div class="controls-grid">
+        <div class="ctrl-box">
+          <strong id="ctrlMoveTitle">🚶 Di chuyển</strong>
+          <span id="ctrlMoveBody">
+            Nhấn <span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span> (hoặc mũi tên) để đi lại trong không gian 3D. <strong>Lưu ý: hãy tắt UniKey / bộ gõ tiếng Việt</strong> để điều khiển mượt mà.
+          </span>
+        </div>
+        <div class="ctrl-box">
+          <strong id="ctrlLookTitle">👀 Xoay góc nhìn</strong>
+          <span id="ctrlLookBody">
+            Giữ &amp; kéo chuột (hoặc bật chế độ Khóa chuột FPS) để nhìn xung quanh.
+          </span>
+        </div>
+        <div class="ctrl-box">
+          <strong id="ctrlActTitle">✋ Tương tác</strong>
+          <span id="ctrlActBody">
+            Nhấn <span class="kbd">E</span> để nhặt rác, bỏ vào thùng, mua vé và xem chi tiết tranh.
+          </span>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" id="startBtn">
+        Bắt đầu trải nghiệm 3D →
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MOBILE PORTRAIT -> LANDSCAPE REQUIREMENT OVERLAY
+       ======================================================================== -->
+  <div id="rotateOverlay" role="alertdialog" aria-modal="true" aria-labelledby="rotateHeading">
+    <div class="rotate-card">
+      <div class="rotate-phone-icon" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="18" y="8" width="28" height="48" rx="5" fill="#F7F0DE" />
+          <line x1="28" y1="49" x2="36" y2="49" />
+          <path d="M52 24 C55 30 55 38 50 44" stroke="#C48224" stroke-width="2.8" />
+          <polyline points="47,40 50,45 55,42" stroke="#C48224" stroke-width="2.8" />
+        </svg>
+      </div>
+      <div class="brand-badge" style="margin-bottom: 10px;">G360° – RELife 3D</div>
+      <h2 id="rotateHeading">Vui lòng xoay ngang điện thoại</h2>
+      <p>
+        Để điều khiển <strong>Joystick</strong>, xoay góc nhìn mượt mà và tham quan Phòng Triển Lãm 3D trọn vẹn nhất, hãy bật xoay màn hình và đặt điện thoại nằm ngang nhé!
+      </p>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       IN-GAME HUD
+       ======================================================================== -->
+  <div id="hud">
+    <div class="hud-top-left">
+      <div class="hud-panel">
+        <div class="mission-label" id="missionLabel">✦ Nhiệm vụ hiện tại</div>
+        <div class="mission-text" id="missionText">
+          Nhặt rác dưới đất bằng phím [E] và bỏ vào đúng thùng Tái chế / Không tái chế (0/8)
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-pill" id="trashStatPill"><span id="trashStatLabel">♻️ Đã phân loại:</span> <span id="trashCountText">0/8</span></div>
+        <div class="stat-pill money">💰 <span id="walletText">0 VNĐ</span></div>
+        <div class="stat-pill holding" id="holdingPill"><span id="holdingLabel">✋ Đang cầm:</span> <span id="holdingText"></span></div>
+      </div>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="hud-actions">
+        <button type="button" class="hud-icon-btn" id="langToggleBtn" title="Đổi ngôn ngữ / Switch Language">🌐 <span class="lang-code">EN</span></button>
+        <button type="button" class="hud-icon-btn" id="fpsLockBtn" title="Khóa chuột xoay tự do">🎯 FPS</button>
+        <button type="button" class="hud-icon-btn" id="soundToggleBtn" title="Bật/Tắt âm thanh">🔊 Âm thanh</button>
+        <button type="button" class="hud-icon-btn" id="helpBtn" title="Hướng dẫn điều khiển">❓</button>
+      </div>
+      <div class="minimap-wrap" title="Bản đồ khu vực">
+        <canvas id="minimapCanvas" width="140" height="170"></canvas>
+      </div>
+    </div>
+
+    <div id="crosshair"></div>
+
+    <div id="interactPrompt">
+      <span class="key-badge">E</span>
+      <span id="interactPromptText">Nhặt lên</span>
+    </div>
+
+    <div class="bottom-hint" id="bottomHint">
+      WASD (tắt UniKey): Di chuyển • Kéo chuột (hoặc bấm FPS): Xoay góc nhìn • E: Nhặt rác / Bỏ thùng / Mua vé / Xem tranh
+    </div>
+
+    <!-- Mobile Touch Controls (Analog Joystick + Interact Button) -->
+    <div class="touch-controls">
+      <div class="joystick-zone" id="joystickZone" aria-label="Cần điều khiển di chuyển">
+        <div class="joystick-base" id="joystickBase">
+          <div class="joystick-stick" id="joystickStick"></div>
+        </div>
+      </div>
+      <button type="button" class="touch-action-btn" id="touchInteractBtn" aria-label="Tương tác">
+        <span>✋</span>
+        <span id="touchInteractLabel" style="font-size:0.72rem; font-weight:700;">Tương tác</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toastNotice" role="status" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       MODAL 1: WRONG TRASH BIN WARNING
+       ======================================================================== -->
+  <div class="modal-backdrop" id="wrongBinModal" role="alertdialog" aria-modal="true">
+    <div class="modal-card" style="width: min(430px, 100%); text-align: center;">
+      <button type="button" class="modal-close" data-close-modal="wrongBinModal">✕</button>
+      <div style="font-size: 3rem; margin-bottom: 6px;" id="wrongBinEmoji">⚠️</div>
+      <h2 style="margin: 0 0 8px; color: var(--son-red); font-size: 1.35rem;">Bỏ nhầm thùng rác rồi!</h2>
+      <p id="wrongBinDesc" style="margin: 0 0 18px; font-size: 0.93rem; color: var(--ink-muted); line-height: 1.55;"></p>
+      <button type="button" class="btn-primary" data-close-modal="wrongBinModal">
+        Đã hiểu, mình đi bỏ lại
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: TICKET BOOTH PURCHASE
+       ======================================================================== -->
+  <div class="modal-backdrop" id="ticketModal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="text-align: center;">
+      <button type="button" class="modal-close" data-close-modal="ticketModal">✕</button>
+      <span class="story-meta">🎟️ Quầy Vé Bảo Tàng G360° – RELife</span>
+      <h2 style="margin: 6px 0 4px; color: var(--son-red); font-size: 1.45rem;">Mua Vé Vào Triển Lãm Tranh</h2>
+      <p style="margin: 0; font-size: 0.9rem; color: var(--ink-muted);">
+        Dùng số tiền từ hoạt động phân loại rác của bạn để mở cửa Phòng Triển Lãm Tri Ân.
+      </p>
+
+      <div class="ticket-stub">
+        <small>VÉ THAM QUAN CHÍNH THỨC • G360° RELIFE</small>
+        <h3>Triển lãm “Tri Ân 44 Thương Binh Long Đất”</h3>
+        <div style="font-size: 0.84rem; opacity: 0.92;">
+          📍 Không gian trưng bày 5 câu chuyện thương binh &amp; Bia tưởng niệm Long Đất
+        </div>
+        <div class="ticket-price-row">
+          <span>100% quyên góp quỹ thiện nguyện</span>
+          <span style="color: var(--gold-light); font-size: 1.15rem;">20.000 VNĐ</span>
+        </div>
+      </div>
+
+      <p id="ticketStatusMsg" style="margin: 0 0 16px; font-size: 0.88rem; font-weight: 600;"></p>
+
+      <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+        <button type="button" class="btn-primary" id="buyTicketBtn">
+          🎟️ Mua vé ngay (20.000 VNĐ)
+        </button>
+        <button type="button" class="btn-secondary" data-close-modal="ticketModal">
+          Để sau
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 3: ARTWORK / VETERAN STORY DETAIL
+       ======================================================================== -->
+  <div class="modal-backdrop" id="storyModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-close-modal="storyModal">✕</button>
+      <div class="story-photo-wrap">
+        <img id="storyImg" src="" alt="Tác phẩm triển lãm" />
+      </div>
+      <span class="story-meta" id="storyBadge">Tác phẩm 01/05</span>
+      <h2 class="story-title" id="storyTitle">Tiêu đề</h2>
+      <div class="story-sub" id="storySub">English subtitle</div>
+      <p class="story-body" id="storyBody"></p>
+      <div class="story-impact-note" id="storyImpact"></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <span id="galleryProgressNote" style="font-size: 0.82rem; font-weight: 700; color: var(--com-green);"></span>
+        <button type="button" class="btn-primary" id="storyCloseActionBtn" data-close-modal="storyModal" style="padding: 10px 22px; font-size: 0.9rem;">
+          Tiếp tục tham quan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 4: THANK YOU COMPLETION MODAL (AFTER VIEWING ALL 5 PAINTINGS)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="thankYouModal" role="dialog" aria-modal="true" aria-labelledby="thankYouHeading">
+    <div class="modal-card" style="text-align: center; width: min(540px, 100%);">
+      <button type="button" class="modal-close" data-close-modal="thankYouModal">✕</button>
+      <div style="font-size: 3.1rem; line-height: 1; margin-bottom: 10px;">🇻🇳✨</div>
+      <span class="story-meta" id="thankYouBadge">✦ Hoàn thành hành trình G360° – RELife ✦</span>
+      <h2 id="thankYouHeading" style="margin: 8px 0 10px; color: var(--son-red); font-size: 1.55rem;">
+        Cảm ơn bạn đã lắng nghe &amp; đồng hành!
+      </h2>
+      <p id="thankYouBody" style="margin: 0 0 16px; font-size: 0.92rem; line-height: 1.65; color: var(--ink-muted);">
+        Bạn đã hoàn thành trọn vẹn hành trình phân loại rác tái chế, đóng góp <strong>20.000 VNĐ</strong> và khám phá đủ <strong>5 câu chuyện thương binh</strong> tại Trung tâm Điều dưỡng Long Đất. Mỗi hành động xanh nhỏ bé hôm nay đều góp phần giữ ấm nghĩa tình gửi tới những người có công với đất nước.
+      </p>
+      <div class="story-impact-note" style="text-align: center; border-left: none; border: 1.5px dashed var(--wood-border);">
+        <span id="thankYouContactLabel">✉️ Kết nối cùng dự án <strong>G360° – RELife</strong>:</span><br />
+        <strong style="color: var(--son-red);">contact.g36relife@gmail.com</strong>
+      </div>
+      <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+        <button type="button" class="btn-primary" id="thankYouContinueBtn" data-close-modal="thankYouModal">
+          Tiếp tục dạo quanh Triển lãm
+        </button>
+        <button type="button" class="btn-secondary" id="copyThankYouEmailBtn">
+          📋 Sao chép email
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       G360° – RELIFE 3D INTERACTIVE EXPERIENCE (THREE.JS r128)
+       ========================================================================== */
+    (function () {
+      'use strict';
+
+      // ---------- BILINGUAL DICTIONARY (VI / EN) ----------
+      let currentLang = 'vi';
+      const bgMusic = document.getElementById('bgMusic');
+      if (bgMusic) {
+        bgMusic.volume = 0.45;
+      }
+
+      function playBackgroundMusic() {
+        if (!bgMusic) return;
+        try {
+          const playPromise = bgMusic.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => {});
+          }
+        } catch (e) {}
+      }
+
+      const I18N = {
+        vi: {
+          langSwitchLabel: 'EN',
+          badge: '✦ G360° – RELife • Trải nghiệm 3D ✦',
+          title: 'Hành trình Tái chế &amp; Triển lãm Tri ân',
+          desc: 'Hãy dọn sạch <strong>8 món rác</strong> trong khu công viên và bỏ vào đúng thùng <strong>Tái chế</strong> hoặc <strong>Không tái chế</strong>. Khi hoàn thành, bạn sẽ nhận được <strong>20.000 VNĐ</strong> để mua vé bước vào <strong>Phòng Triển Lãm Tranh Thương Binh Long Đất</strong>.',
+          moveTitle: '🚶 Di chuyển',
+          moveBody: 'Nhấn <span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span> (hoặc mũi tên) để đi lại trong không gian 3D. <strong>Lưu ý: hãy tắt UniKey / bộ gõ tiếng Việt</strong> để điều khiển mượt mà.',
+          lookTitle: '👀 Xoay góc nhìn',
+          lookBody: 'Giữ &amp; kéo chuột (hoặc bật chế độ Khóa chuột FPS) để nhìn xung quanh.',
+          actTitle: '✋ Tương tác',
+          actBody: 'Nhấn <span class="kbd">E</span> để nhặt rác, bỏ vào thùng, mua vé và xem chi tiết tranh.',
+          startBtn: 'Bắt đầu trải nghiệm 3D →',
+          missionLabel: '✦ Nhiệm vụ hiện tại',
+          trashStatLabel: '♻️ Đã phân loại:',
+          holdingLabel: '✋ Đang cầm:',
+          fpsLock: '🎯 FPS',
+          fpsUnlock: '🔓 Thoát FPS (ESC)',
+          soundOn: '🔊 Âm thanh',
+          soundOff: '🔇 Tắt tiếng',
+          bottomHint: 'WASD (tắt UniKey): Di chuyển • Kéo chuột (hoặc bấm FPS): Xoay góc nhìn • E: Nhặt rác / Bỏ thùng / Mua vé / Xem tranh',
+          touchDefault: 'Tương tác',
+          thankBadge: '✦ Hoàn thành hành trình G360° – RELife ✦',
+          thankHeading: 'Cảm ơn bạn đã lắng nghe &amp; đồng hành!',
+          thankBody: 'Bạn đã hoàn thành trọn vẹn hành trình phân loại rác tái chế, đóng góp <strong>20.000 VNĐ</strong> và khám phá đủ <strong>5 câu chuyện thương binh</strong> tại Trung tâm Điều dưỡng Long Đất. Mỗi hành động xanh nhỏ bé hôm nay đều góp phần giữ ấm nghĩa tình gửi tới những người có công với đất nước.',
+          thankContact: '✉️ Kết nối cùng dự án <strong>G360° – RELife</strong>:',
+          thankContinue: 'Tiếp tục dạo quanh Triển lãm',
+          copyEmail: '📋 Sao chép email',
+          storyContinue: 'Tiếp tục tham quan',
+          storyFinish: 'Hoàn thành tham quan ✨'
+        },
+        en: {
+          langSwitchLabel: 'VI',
+          badge: '✦ G360° – RELife • 3D Experience ✦',
+          title: 'Recycling Journey &amp; Gratitude Exhibition',
+          desc: 'Clean up <strong>8 trash items</strong> in the park and sort them into the right <strong>Recycle</strong> or <strong>Non-Recycle</strong> bin. Once complete, you will earn <strong>20,000 VND</strong> to buy a ticket into the <strong>Long Đất War Veterans Exhibition Hall</strong>.',
+          moveTitle: '🚶 Movement',
+          moveBody: 'Press <span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span> (or Arrow keys) to walk in 3D. <strong>Note: turn off UniKey / Vietnamese IME</strong> for smooth movement.',
+          lookTitle: '👀 Camera Look',
+          lookBody: 'Click &amp; drag (or enable FPS Pointer Lock) to look around.',
+          actTitle: '✋ Interact',
+          actBody: 'Press <span class="kbd">E</span> to pick up trash, drop into bins, buy tickets &amp; inspect paintings.',
+          startBtn: 'Start 3D Experience →',
+          missionLabel: '✦ Current Mission',
+          trashStatLabel: '♻️ Sorted:',
+          holdingLabel: '✋ Holding:',
+          fpsLock: '🎯 FPS',
+          fpsUnlock: '🔓 Exit FPS (ESC)',
+          soundOn: '🔊 Sound',
+          soundOff: '🔇 Muted',
+          bottomHint: 'WASD (turn off UniKey): Move • Drag / FPS: Look around • E: Pick up / Drop / Buy ticket / View painting',
+          touchDefault: 'Interact',
+          thankBadge: '✦ G360° – RELife Journey Completed ✦',
+          thankHeading: 'Thank You for Listening &amp; Joining Us!',
+          thankBody: 'You have completed the recycling &amp; sorting journey, contributed <strong>20,000 VND</strong>, and explored all <strong>5 war veteran stories</strong> at Long Đất Nursing Center. Every small green action today helps keep gratitude alive for those who served the nation.',
+          thankContact: '✉️ Connect with <strong>G360° – RELife</strong>:',
+          thankContinue: 'Keep Exploring the Exhibition',
+          copyEmail: '📋 Copy Email',
+          storyContinue: 'Continue Tour',
+          storyFinish: 'Complete Tour ✨'
+        }
+      };
+
+      // ---------- SOUND SYNTHESIZER (Web Audio API — zero external dependencies) ----------
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtor) audioCtx = new AudioCtor();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type, volume, delay) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const start = ctx.currentTime + (delay || 0);
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(volume || 0.14, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + duration + 0.02);
+      }
+
+      const SFX = {
+        pickup: () => {
+          playTone(520, 0.1, 'triangle', 0.14, 0);
+          playTone(760, 0.12, 'triangle', 0.14, 0.07);
+        },
+        correct: () => {
+          playTone(587.3, 0.12, 'sine', 0.16, 0);
+          playTone(783.9, 0.14, 'sine', 0.16, 0.09);
+          playTone(1046.5, 0.22, 'sine', 0.16, 0.18);
+        },
+        wrong: () => {
+          playTone(230, 0.18, 'sawtooth', 0.11, 0);
+          playTone(175, 0.26, 'sawtooth', 0.11, 0.14);
+        },
+        reward: () => {
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+            playTone(f, 0.24, 'triangle', 0.16, i * 0.08);
+          });
+        },
+        doorOpen: () => {
+          playTone(329.6, 0.22, 'sine', 0.15, 0);
+          playTone(440.0, 0.25, 'sine', 0.15, 0.12);
+          playTone(659.3, 0.42, 'sine', 0.16, 0.26);
+        },
+        inspect: () => {
+          playTone(493.88, 0.14, 'sine', 0.12, 0);
+          playTone(659.25, 0.2, 'sine', 0.12, 0.08);
+        }
+      };
+
+      // ---------- GAME DATA ----------
+      const TRASH_ITEMS_DEF = [
+        {
+          id: 'bottle1', name: 'Chai nhựa PET', emoji: '🧴', type: 'recycle', shape: 'bottle',
+          pos: [-6.5, 0, 14.5],
+          tip: 'Chai nhựa PET sạch có thể tái chế thành sợi và hạt nhựa mới để gây quỹ.'
+        },
+        {
+          id: 'can1', name: 'Lon nhôm nước ngọt', emoji: '🥫', type: 'recycle', shape: 'can',
+          pos: [5.8, 0, 15.2],
+          tip: 'Lon nhôm có giá trị tái chế cao và dễ thu gom cho quỹ thiện nguyện.'
+        },
+        {
+          id: 'box1', name: 'Hộp bìa carton', emoji: '📦', type: 'recycle', shape: 'box',
+          pos: [-8.4, 0, 9.6],
+          tip: 'Bìa carton sạch dễ dàng gấp gọn và tái chế thành giấy mới.'
+        },
+        {
+          id: 'paper1', name: 'Chồng giấy báo cũ', emoji: '📰', type: 'recycle', shape: 'paper',
+          pos: [7.6, 0, 10.2],
+          tip: 'Giấy báo khô sạch thuộc nhóm rác tái chế rất hữu ích.'
+        },
+        {
+          id: 'banana1', name: 'Vỏ chuối', emoji: '🍌', type: 'nonrecycle', shape: 'banana',
+          pos: [-2.4, 0, 16.4],
+          tip: 'Vỏ trái cây là rác hữu cơ phân hủy, không bỏ vào thùng tái chế.'
+        },
+        {
+          id: 'foam1', name: 'Hộp xốp dính dầu mỡ', emoji: '🥡', type: 'nonrecycle', shape: 'foam',
+          pos: [2.6, 0, 13.0],
+          tip: 'Hộp xốp bẩn dính thức ăn khó làm sạch nên thuộc rác không tái chế.'
+        },
+        {
+          id: 'battery1', name: 'Pin cũ đã thải', emoji: '🔋', type: 'nonrecycle', shape: 'battery',
+          pos: [-5.2, 0, 18.8],
+          tip: 'Pin thải chứa hóa chất độc hại, tuyệt đối không trộn chung với rác tái chế.'
+        },
+        {
+          id: 'tissue1', name: 'Khăn giấy đã dùng', emoji: '🧻', type: 'nonrecycle', shape: 'tissue',
+          pos: [4.2, 0, 19.2],
+          tip: 'Khăn giấy đã qua sử dụng bị nhiễm bẩn nên thuộc nhóm không tái chế.'
+        }
+      ];
+
+      const ARTWORKS_DEF = [
+        {
+          id: 'vet-1',
+          code: 'Bức tranh 01/05',
+          title: 'Liệt nửa người',
+          sub: 'Paralysis of half body • Thương binh Long Đất',
+          assetBase: 'assets/vet-1',
+          palette: ['#2B4C59', '#D9A760', '#9E2835', '#F4E7C8'],
+          motif: 'window',
+          pos: [-10.75, 2.55, -7.5],
+          rotY: Math.PI / 2,
+          story:
+            'Những vết thương sâu nặng từ chiến trường khiến nửa thân người của bác không còn khả năng vận động tự chủ. Dù sinh hoạt hằng ngày gặp rất nhiều trở ngại, ánh mắt bác vẫn ánh lên nụ cười hiền hậu và niềm tự hào về những năm tháng tuổi trẻ đã cống hiến cho đất nước.',
+          impact:
+            '💝 Nguồn quỹ từ chai nhựa tái chế G360° – RELife đóng góp nhu yếu phẩm, vật dụng hỗ trợ sinh hoạt và những chuyến thăm hỏi ấm tình người định kỳ.'
+        },
+        {
+          id: 'vet-2',
+          code: 'Bức tranh 02/05',
+          title: 'Gắn bó với chiếc xe lăn',
+          sub: 'Has to use a wheelchair • Thương binh Long Đất',
+          assetBase: 'assets/vet-2',
+          palette: ['#1E3A4C', '#C48224', '#8F2D36', '#EAE0C8'],
+          motif: 'wheelchair',
+          pos: [-10.75, 2.55, -15.5],
+          rotY: Math.PI / 2,
+          story:
+            'Để lại một phần thân thể nơi chiến tuyến để đổi lấy bầu trời hòa bình cho thế hệ hôm nay, chiếc xe lăn đã trở thành người bạn đồng hành suốt nhiều thập kỷ của chú tại Trung tâm Điều dưỡng Long Đất. Qua khung cửa gỗ mộc mạc, chú vẫn dõi theo sự đổi thay từng ngày của quê hương.',
+          impact:
+            '💝 Mỗi đóng góp tái chế giúp hỗ trợ bảo dưỡng phương tiện di chuyển, đệm y tế và quà chăm sóc sức khỏe thiết thực.'
+        },
+        {
+          id: 'vet-3',
+          code: 'Bức tranh 03/05',
+          title: 'Nghị lực vượt lên mất mát',
+          sub: 'Lost an arm • Thương binh Long Đất',
+          assetBase: 'assets/vet-3',
+          palette: ['#5C242B', '#E2A84B', '#2B6E48', '#F7EFDC'],
+          motif: 'hearth',
+          pos: [0, 2.75, -21.75],
+          rotY: 0,
+          story:
+            'Mất đi một cánh tay trong khói lửa chiến tranh, nhưng người nữ thương binh ấy vẫn giữ trọn tinh thần tự lập đáng khâm phục. Từng bữa cơm giản dị được cô tự tay chuẩn bị bằng tất cả sự bền bỉ đã truyền cảm hứng sâu sắc về ý chí sống đẹp cho các bạn trẻ G360°.',
+          impact:
+            '💝 G360° – RELife lan tỏa câu chuyện kiên cường của các cô chú tới cộng đồng học sinh, sinh viên, biến lòng biết ơn thành hành động xanh mỗi ngày.'
+        },
+        {
+          id: 'vet-4',
+          code: 'Bức tranh 04/05',
+          title: 'Chăm sóc sức khỏe tinh thần',
+          sub: 'Mental health • Thương binh Long Đất',
+          assetBase: 'assets/vet-4',
+          palette: ['#254E3E', '#D49A48', '#9E2835', '#F2E7CF'],
+          motif: 'gathering',
+          pos: [10.75, 2.55, -15.5],
+          rotY: -Math.PI / 2,
+          story:
+            'Bên cạnh những vết thương thể xác, nỗi đau ký ức hậu chiến và sự cô đơn tuổi già là điều mà nhiều cô chú thương binh phải đối diện mỗi ngày. Những buổi trò chuyện, lắng nghe, ca hát và những tấm thiệp tay từ thế hệ trẻ luôn mang lại nụ cười rạng rỡ và hơi ấm gia đình.',
+          impact:
+            '💝 Toàn bộ tiền vé triển lãm và quỹ phế liệu đều được chuyển thành các hoạt động giao lưu, quà tặng và chăm sóc đời sống tinh thần tại Long Đất.'
+        },
+        {
+          id: 'vet-5',
+          code: 'Bức tranh 05/05',
+          title: 'Hỗ trợ y tế thường xuyên',
+          sub: 'Medical support • Thương binh Long Đất',
+          assetBase: 'assets/vet-5',
+          palette: ['#1D4E56', '#C95A49', '#E0B25B', '#F8F3E6'],
+          motif: 'medical',
+          pos: [10.75, 2.55, -7.5],
+          rotY: -Math.PI / 2,
+          story:
+            'Khi tuổi tác ngày một cao, những vết thương cũ tái phát mỗi khi trái gió trở trời đòi hỏi sự theo dõi sức khỏe, thăm khám và chăm sóc y tế liên tục từ đội ngũ bác sĩ, điều dưỡng tận tâm tại Trung tâm.',
+          impact:
+            '💝 Quỹ G360° – RELife ưu tiên đồng hành cùng Trung tâm bổ sung vật tư y tế, sữa dinh dưỡng và thuốc men cần thiết cho 44 thương binh.'
+        }
+      ];
+
+      const MEMORIAL_INFO = {
+        id: 'longdat',
+        code: 'Trung tâm Long Đất • Điểm nhấn Triển lãm',
+        title: 'Trung tâm Điều dưỡng Thương binh và Người có công Long Đất',
+        sub: '826–828 Võ Thị Sáu, Ấp Hải Sơn, xã Long Hải, TP. Hồ Chí Minh',
+        assetBase: 'assets/longdat',
+        assetBases: ['assets/longdat', 'assets/long-dat', 'assets/trungtam', 'longdat'],
+        palette: ['#1E4E3D', '#C98A3A', '#8F2632', '#F7EFDC'],
+        motif: 'longdat',
+        story:
+          'Nằm trên khuôn viên xanh rộng 38.736 m², Trung tâm Điều dưỡng Thương binh và Người có công Long Đất hiện là ngôi nhà chung chăm sóc, nuôi dưỡng 44 cô chú thương binh nặng và người có công với cách mạng. Dự án G360° – RELife ra đời với ước mong khép kín vòng tuần hoàn tái chế, biến từng chai nhựa nhỏ bé thành những món quà nghĩa tình gửi về nơi đây.',
+        impact:
+          '🌱 Hành động Xanh → 💝 Giá trị Nhân văn → 🤝 Lan tỏa trách nhiệm cộng đồng • Liên hệ: contact.g36relife@gmail.com'
+      };
+
+      // ---------- GAME STATE ----------
+      const state = {
+        started: false,
+        activeModal: null,
+        currentStoryId: null,
+        wallet: 0,
+        sortedCount: 0,
+        totalTrash: TRASH_ITEMS_DEF.length,
+        hasTicket: false,
+        doorOpenProgress: 0,
+        heldTrash: null,
+        viewedArtIds: new Set(),
+        viewedMemorial: false,
+        thankYouShown: false,
+        // Player physics
+        pos: new THREE.Vector3(0, 1.7, 21.0),
+        yaw: 0,       // 0 looks toward -Z (facing bins & museum!)
+        pitch: -0.05,
+        targetYaw: 0,
+        targetPitch: -0.05,
+        walkBob: 0,
+        // Input
+        keys: {},
+        joyX: 0,
+        joyY: 0,
+        portraitBlocked: false,
+        isDragging: false,
+        lastPointerX: 0,
+        lastPointerY: 0,
+        pointerLocked: false,
+        pointerLockGraceUntil: 0,
+        // Current focus target
+        focusTarget: null
+      };
+
+      // ---------- DOM REFERENCES ----------
+      const canvas = document.getElementById('gameCanvas');
+      const startOverlay = document.getElementById('startOverlay');
+      const hud = document.getElementById('hud');
+      const missionText = document.getElementById('missionText');
+      const trashCountText = document.getElementById('trashCountText');
+      const walletText = document.getElementById('walletText');
+      const holdingPill = document.getElementById('holdingPill');
+      const holdingText = document.getElementById('holdingText');
+      const crosshair = document.getElementById('crosshair');
+      const interactPrompt = document.getElementById('interactPrompt');
+      const interactPromptText = document.getElementById('interactPromptText');
+      const toastNotice = document.getElementById('toastNotice');
+      const minimapCanvas = document.getElementById('minimapCanvas');
+      const minimapCtx = minimapCanvas.getContext('2d');
+
+      // Modals
+      const wrongBinModal = document.getElementById('wrongBinModal');
+      const wrongBinEmoji = document.getElementById('wrongBinEmoji');
+      const wrongBinDesc = document.getElementById('wrongBinDesc');
+      const ticketModal = document.getElementById('ticketModal');
+      const ticketStatusMsg = document.getElementById('ticketStatusMsg');
+      const buyTicketBtn = document.getElementById('buyTicketBtn');
+      const storyModal = document.getElementById('storyModal');
+      const storyImg = document.getElementById('storyImg');
+      const storyBadge = document.getElementById('storyBadge');
+      const storyTitle = document.getElementById('storyTitle');
+      const storySub = document.getElementById('storySub');
+      const storyBody = document.getElementById('storyBody');
+      const storyImpact = document.getElementById('storyImpact');
+      const galleryProgressNote = document.getElementById('galleryProgressNote');
+      const storyCloseActionBtn = document.getElementById('storyCloseActionBtn');
+      const touchInteractBtn = document.getElementById('touchInteractBtn');
+      const touchInteractLabel = document.getElementById('touchInteractLabel');
+      const joystickZone = document.getElementById('joystickZone');
+      const joystickBase = document.getElementById('joystickBase');
+      const joystickStick = document.getElementById('joystickStick');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastNotice.textContent = msg;
+        toastNotice.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastNotice.classList.remove('show'), 3200);
+      }
+
+      // Detect touch/mobile device & enforce landscape orientation on mobile
+      const isTouchDevice =
+        ('ontouchstart' in window) ||
+        (navigator.maxTouchPoints > 0) ||
+        (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+
+      if (isTouchDevice) {
+        document.body.classList.add('touch-device');
+      }
+
+      function checkMobileOrientation() {
+        if (!isTouchDevice) {
+          state.portraitBlocked = false;
+          document.body.classList.remove('is-portrait');
+          return;
+        }
+        const isPortrait = window.innerHeight > window.innerWidth;
+        state.portraitBlocked = isPortrait;
+        document.body.classList.toggle('is-portrait', isPortrait);
+        if (isPortrait) {
+          state.joyX = 0;
+          state.joyY = 0;
+          if (joystickStick) joystickStick.style.transform = 'translate3d(0, 0, 0)';
+          if (joystickZone) joystickZone.classList.remove('active');
+        }
+      }
+      checkMobileOrientation();
+      window.addEventListener('orientationchange', () => setTimeout(checkMobileOrientation, 120));
+
+      // ---------- THREE.JS SCENE GLOBALS ----------
+      let scene, camera, renderer, clock;
+      let heldItemAnchor;
+      let leftDoorPivot, rightDoorPivot, doorCollider;
+      let ticketBoothObj = null;
+      let memorialInteractable = null;
+      const colliders = [];
+      const trashObjects = [];
+      const bins = {};
+      const artworkInteractables = [];
+      const clouds = [];
+      const particles = [];
+
+      // ---------- PROCEDURAL CANVAS TEXTURES ----------
+      function createSignTexture(title, subtitle, bgColor, borderColor, textColor, width, height) {
+        const c = document.createElement('canvas');
+        c.width = width || 512;
+        c.height = height || 192;
+        const ctx = c.getContext('2d');
+
+        ctx.fillStyle = bgColor || '#7A1C28';
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        const pad = Math.round(Math.min(c.width, c.height) * 0.06);
+        ctx.strokeStyle = borderColor || '#E8B959';
+        ctx.lineWidth = Math.max(6, Math.round(pad * 0.65));
+        ctx.strokeRect(pad, pad, c.width - pad * 2, c.height - pad * 2);
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(pad + 12, pad + 12, c.width - (pad + 12) * 2, c.height - (pad + 12) * 2);
+
+        const maxTextWidth = c.width - (pad + 34) * 2;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        // Auto-fit title font size so long Vietnamese headings never clip
+        let titleSize = Math.round(c.height * 0.25);
+        ctx.font = 'bold ' + titleSize + 'px "Be Vietnam Pro", sans-serif';
+        while (ctx.measureText(title).width > maxTextWidth && titleSize > 18) {
+          titleSize -= 2;
+          ctx.font = 'bold ' + titleSize + 'px "Be Vietnam Pro", sans-serif';
+        }
+        ctx.fillStyle = textColor || '#FFFDF7';
+        ctx.fillText(title, c.width / 2, subtitle ? c.height * 0.4 : c.height * 0.5);
+
+        if (subtitle) {
+          let subSize = Math.round(c.height * 0.145);
+          ctx.font = '600 ' + subSize + 'px "Be Vietnam Pro", sans-serif';
+          while (ctx.measureText(subtitle).width > maxTextWidth && subSize > 14) {
+            subSize -= 1;
+            ctx.font = '600 ' + subSize + 'px "Be Vietnam Pro", sans-serif';
+          }
+          ctx.fillStyle = '#FFE6A3';
+          ctx.fillText(subtitle, c.width / 2, c.height * 0.7);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function createFloorTexture(baseHex, lineHex, tileCount) {
+        const c = document.createElement('canvas');
+        c.width = 512;
+        c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = baseHex;
+        ctx.fillRect(0, 0, 512, 512);
+        const step = 512 / tileCount;
+        ctx.strokeStyle = lineHex;
+        ctx.lineWidth = 3;
+        for (let i = 0; i <= tileCount; i++) {
+          ctx.beginPath();
+          ctx.moveTo(i * step, 0);
+          ctx.lineTo(i * step, 512);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(0, i * step);
+          ctx.lineTo(512, i * step);
+          ctx.stroke();
+        }
+        // Subtle organic variation
+        for (let i = 0; i < 650; i++) {
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.035)';
+          ctx.fillRect(Math.random() * 512, Math.random() * 512, 6, 6);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      // Paints a warm artistic Vietnamese heritage painting onto a canvas,
+      // and automatically overlays the real photo from assets/ onto BOTH the 3D frame and story modal!
+      function createArtworkCanvas(art) {
+        const c = document.createElement('canvas');
+        c.width = 960;
+        c.height = 640;
+        const ctx = c.getContext('2d');
+        const [c1, c2, c3, c4] = art.palette;
+
+        // Warm layered oil-painting sky/backdrop
+        const grad = ctx.createLinearGradient(0, 0, c.width, c.height);
+        grad.addColorStop(0, c1);
+        grad.addColorStop(0.55, c2);
+        grad.addColorStop(1, c3);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        // Soft golden sun/halo behind silhouette
+        const halo = ctx.createRadialGradient(c.width / 2, 250, 24, c.width / 2, 250, 290);
+        halo.addColorStop(0, 'rgba(255, 240, 195, 0.85)');
+        halo.addColorStop(0.55, 'rgba(232, 185, 89, 0.25)');
+        halo.addColorStop(1, 'rgba(232, 185, 89, 0)');
+        ctx.fillStyle = halo;
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        // Decorative painterly hills & horizon
+        ctx.fillStyle = 'rgba(22, 36, 29, 0.26)';
+        ctx.beginPath();
+        ctx.moveTo(0, 470);
+        ctx.quadraticCurveTo(270, 365, 540, 445);
+        ctx.quadraticCurveTo(765, 510, c.width, 410);
+        ctx.lineTo(c.width, c.height);
+        ctx.lineTo(0, c.height);
+        ctx.closePath();
+        ctx.fill();
+
+        // Emblematic center artwork by motif
+        ctx.save();
+        ctx.translate(c.width / 2, 270);
+        ctx.scale(1.45, 1.45);
+        ctx.strokeStyle = c4;
+        ctx.fillStyle = c4;
+        ctx.lineWidth = 4.5;
+
+        // Golden Vietnamese 5-point star watermark
+        ctx.save();
+        ctx.globalAlpha = 0.2;
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? 112 : 45;
+          const a = (i * Math.PI) / 5 - Math.PI / 2;
+          ctx[i === 0 ? 'moveTo' : 'lineTo'](Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Motif illustration
+        ctx.globalAlpha = 0.94;
+        if (art.motif === 'longdat') {
+          // Stylized Long Đất Nursing Center hall & green courtyard pond
+          ctx.fillStyle = '#D9822B';
+          ctx.beginPath();
+          ctx.moveTo(-125, -24);
+          ctx.lineTo(-105, -62);
+          ctx.lineTo(105, -62);
+          ctx.lineTo(125, -24);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#F7EFDC';
+          ctx.fillRect(-108, -24, 216, 52);
+          ctx.fillStyle = '#8F2632';
+          ctx.fillRect(-18, -6, 36, 34);
+          // Courtyard pond
+          ctx.fillStyle = '#3C8C5A';
+          ctx.beginPath();
+          ctx.ellipse(0, 62, 118, 28, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#FFE6A3';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        } else if (art.motif === 'window') {
+          ctx.strokeRect(-72, -62, 144, 114);
+          ctx.beginPath();
+          ctx.moveTo(0, -62); ctx.lineTo(0, 52);
+          ctx.moveTo(-72, -6); ctx.lineTo(72, -6);
+          ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 16, 22, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(0, 74, 42, Math.PI, 0); ctx.fill();
+        } else if (art.motif === 'wheelchair') {
+          ctx.beginPath(); ctx.arc(-6, 26, 46, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(-6, 26, 10, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-26, -42); ctx.lineTo(-26, 12); ctx.lineTo(36, 12); ctx.lineTo(50, 48); ctx.stroke();
+          ctx.beginPath(); ctx.arc(-18, -64, 18, 0, Math.PI * 2); ctx.fill();
+        } else if (art.motif === 'hearth') {
+          ctx.beginPath();
+          ctx.moveTo(-88, 12);
+          ctx.quadraticCurveTo(-24, -56, 8, -14);
+          ctx.quadraticCurveTo(46, -54, 92, -16);
+          ctx.quadraticCurveTo(36, 28, 0, 22);
+          ctx.quadraticCurveTo(-40, 32, -88, 12);
+          ctx.fill();
+          ctx.beginPath(); ctx.arc(0, 56, 36, Math.PI, 0); ctx.stroke();
+        } else if (art.motif === 'gathering') {
+          ctx.beginPath();
+          ctx.moveTo(0, 46);
+          ctx.bezierCurveTo(-68, -4, -66, -64, -22, -64);
+          ctx.bezierCurveTo(-4, -64, 0, -44, 0, -40);
+          ctx.bezierCurveTo(0, -44, 4, -64, 22, -64);
+          ctx.bezierCurveTo(66, -64, 68, -4, 0, 46);
+          ctx.fill();
+        } else {
+          ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillRect(-14, -40, 28, 80);
+          ctx.fillRect(-40, -14, 80, 28);
+        }
+        ctx.restore();
+
+        // Bottom gallery caption banner on fallback canvas
+        ctx.fillStyle = 'rgba(20, 30, 25, 0.74)';
+        ctx.fillRect(0, 504, c.width, 136);
+        ctx.fillStyle = '#FFE6A3';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 38px "Lora", Georgia, serif';
+        ctx.fillText(art.title, c.width / 2, 558, c.width - 70);
+        ctx.fillStyle = '#F7F0DE';
+        ctx.font = '500 24px "Be Vietnam Pro", sans-serif';
+        ctx.fillText(art.sub, c.width / 2, 604, c.width - 70);
+
+        // Subtle inner vintage frame border
+        ctx.strokeStyle = 'rgba(255, 230, 163, 0.52)';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(18, 18, c.width - 36, c.height - 36);
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.generateMipmaps = false;
+
+        // Build resilient candidate URL list (assets/ and root, lowercase & uppercase extensions)
+        const baseList = art.assetBases || [art.assetBase, art.assetBase.replace(/^assets\//, '')];
+        const exts = ['.jpg', '.png', '.jpeg', '.webp', '.JPG', '.PNG', '.JPEG'];
+        const candidates = [];
+        baseList.forEach(base => {
+          exts.forEach(ext => candidates.push(base + ext));
+        });
+
+        let candidateIdx = 0;
+        const tryLoadPhoto = () => {
+          if (candidateIdx >= candidates.length) return;
+          const img = new Image();
+          const candidateUrl = candidates[candidateIdx++];
+          img.onload = () => {
+            if (img.naturalWidth > 0) {
+              // Cover-crop real photo cleanly onto the 3D frame texture
+              const scale = Math.max(c.width / img.naturalWidth, c.height / img.naturalHeight);
+              const w = img.naturalWidth * scale;
+              const h = img.naturalHeight * scale;
+              ctx.clearRect(0, 0, c.width, c.height);
+              ctx.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
+
+              // Subtle golden inner border around photo on 3D frame
+              ctx.strokeStyle = 'rgba(255, 230, 163, 0.45)';
+              ctx.lineWidth = 8;
+              ctx.strokeRect(8, 8, c.width - 16, c.height - 16);
+
+              tex.needsUpdate = true;
+              art.resolvedDataUrl = candidateUrl;
+
+              // If modal is currently open for this artwork, update its photo immediately
+              if (state.activeModal === 'storyModal' && state.currentStoryId === art.id) {
+                storyImg.src = candidateUrl;
+              }
+            }
+          };
+          img.onerror = tryLoadPhoto;
+          img.src = candidateUrl;
+        };
+        tryLoadPhoto();
+
+        art.fallbackCanvas = c;
+        return tex;
+      }
+
+      // ---------- BUILD 3D TRASH MESHES ----------
+      function buildTrashMesh(def) {
+        const group = new THREE.Group();
+
+        // Subtle pulsing golden glow ring underneath so items stand out on grass/stone
+        const ringGeo = new THREE.RingGeometry(0.32, 0.42, 24);
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: def.type === 'recycle' ? 0xFFE6A3 : 0xF5B982,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.72
+        });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = 0.03;
+        group.add(ring);
+        group.userData.ring = ring;
+
+        const body = new THREE.Group();
+        body.position.y = 0.36;
+
+        if (def.shape === 'bottle') {
+          const mat = new THREE.MeshStandardMaterial({ color: 0x4FC3F7, roughness: 0.18, metalness: 0.1, transparent: true, opacity: 0.85 });
+          const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.46, 16), mat);
+          const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.13, 0.14, 16), mat);
+          neck.position.y = 0.28;
+          const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.07, 14), new THREE.MeshStandardMaterial({ color: 0x1565C0, roughness: 0.4 }));
+          cap.position.y = 0.37;
+          const label = new THREE.Mesh(new THREE.CylinderGeometry(0.144, 0.144, 0.16, 16), new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.5 }));
+          body.add(cyl, neck, cap, label);
+          body.rotation.z = 0.35;
+        } else if (def.shape === 'can') {
+          const canMat = new THREE.MeshStandardMaterial({ color: 0xD32F2F, metalness: 0.7, roughness: 0.25 });
+          const topMat = new THREE.MeshStandardMaterial({ color: 0xCFD8DC, metalness: 0.85, roughness: 0.2 });
+          const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.34, 18), canMat);
+          const rimTop = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.13, 0.03, 18), topMat);
+          rimTop.position.y = 0.18;
+          const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.133, 0.133, 0.08, 18), new THREE.MeshStandardMaterial({ color: 0xFFF8E1 }));
+          body.add(cyl, rimTop, stripe);
+          body.rotation.x = 0.45;
+        } else if (def.shape === 'box') {
+          const box = new THREE.Mesh(
+            new THREE.BoxGeometry(0.46, 0.34, 0.38),
+            new THREE.MeshStandardMaterial({ color: 0xB88753, roughness: 0.85 })
+          );
+          const tape = new THREE.Mesh(
+            new THREE.BoxGeometry(0.47, 0.04, 0.09),
+            new THREE.MeshStandardMaterial({ color: 0xE6D3B1, roughness: 0.6 })
+          );
+          tape.position.y = 0.16;
+          body.add(box, tape);
+        } else if (def.shape === 'paper') {
+          const stack = new THREE.Mesh(
+            new THREE.BoxGeometry(0.44, 0.18, 0.34),
+            new THREE.MeshStandardMaterial({ color: 0xE7DFCE, roughness: 0.9 })
+          );
+          const twine1 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.19, 0.03), new THREE.MeshStandardMaterial({ color: 0x8D6E63 }));
+          const twine2 = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.19, 0.35), new THREE.MeshStandardMaterial({ color: 0x8D6E63 }));
+          body.add(stack, twine1, twine2);
+        } else if (def.shape === 'banana') {
+          const peelMat = new THREE.MeshStandardMaterial({ color: 0xFBC02D, roughness: 0.55 });
+          const tipMat = new THREE.MeshStandardMaterial({ color: 0x5D4037, roughness: 0.8 });
+          for (let i = 0; i < 3; i++) {
+            const slice = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.042, 8, 16, Math.PI * 0.72), peelMat);
+            slice.rotation.y = (i * Math.PI * 2) / 3;
+            slice.rotation.z = -0.35;
+            body.add(slice);
+          }
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.1, 8), tipMat);
+          stem.position.y = 0.16;
+          body.add(stem);
+        } else if (def.shape === 'foam') {
+          const foamMat = new THREE.MeshStandardMaterial({ color: 0xF5F5F5, roughness: 0.75 });
+          const stainMat = new THREE.MeshStandardMaterial({ color: 0xC67D3B, roughness: 0.6 });
+          const base = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.15, 0.34), foamMat);
+          const lid = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.06, 0.34), foamMat);
+          lid.position.set(0, 0.12, -0.05);
+          lid.rotation.x = -0.28;
+          const stain = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.015, 12), stainMat);
+          stain.position.set(0.05, 0.08, 0.04);
+          body.add(base, lid, stain);
+        } else if (def.shape === 'battery') {
+          const dark = new THREE.MeshStandardMaterial({ color: 0x263238, metalness: 0.5, roughness: 0.35 });
+          const copper = new THREE.MeshStandardMaterial({ color: 0xD97724, metalness: 0.7, roughness: 0.25 });
+          const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.36, 16), dark);
+          const top = new THREE.Mesh(new THREE.CylinderGeometry(0.112, 0.112, 0.11, 16), copper);
+          top.position.y = 0.12;
+          const nub = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.04, 12), new THREE.MeshStandardMaterial({ color: 0xECEFF1, metalness: 0.8 }));
+          nub.position.y = 0.2;
+          body.add(cyl, top, nub);
+          body.rotation.z = Math.PI / 2.6;
+        } else {
+          // Crumpled tissue
+          const mat = new THREE.MeshStandardMaterial({ color: 0xE8E2D2, roughness: 0.95 });
+          const ball = new THREE.Mesh(new THREE.DodecahedronGeometry(0.2, 0), mat);
+          ball.scale.set(1.15, 0.82, 1.05);
+          const spot = new THREE.Mesh(new THREE.DodecahedronGeometry(0.09, 0), new THREE.MeshStandardMaterial({ color: 0xA1887F, roughness: 0.95 }));
+          spot.position.set(0.1, 0.08, 0.06);
+          body.add(ball, spot);
+        }
+
+        body.traverse(n => {
+          if (n.isMesh) { n.castShadow = true; n.receiveShadow = true; }
+        });
+
+        group.add(body);
+        group.userData.body = body;
+        return group;
+      }
+
+      // ---------- BUILD 3D TRASH BINS ----------
+      function buildTrashBin(type, x, z) {
+        const isRecycle = type === 'recycle';
+        const group = new THREE.Group();
+        group.position.set(x, 0, z);
+
+        const mainColor = isRecycle ? 0x2E7D4F : 0x9E2835;
+        const darkColor = isRecycle ? 0x1D5234 : 0x691822;
+
+        // Stone base pad
+        const pad = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.95, 1.02, 0.12, 24),
+          new THREE.MeshStandardMaterial({ color: 0xD8CEB8, roughness: 0.85 })
+        );
+        pad.position.y = 0.06;
+        pad.receiveShadow = true;
+        group.add(pad);
+
+        // Bin body
+        const body = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.62, 0.5, 1.38, 20),
+          new THREE.MeshStandardMaterial({ color: mainColor, roughness: 0.45, metalness: 0.1 })
+        );
+        body.position.y = 0.81;
+        body.castShadow = true;
+        body.receiveShadow = true;
+        group.add(body);
+
+        // Rim
+        const rim = new THREE.Mesh(
+          new THREE.TorusGeometry(0.62, 0.05, 10, 24),
+          new THREE.MeshStandardMaterial({ color: darkColor, roughness: 0.4 })
+        );
+        rim.rotation.x = Math.PI / 2;
+        rim.position.y = 1.5;
+        group.add(rim);
+
+        // Hinged Lid Pivot (back edge)
+        const lidPivot = new THREE.Group();
+        lidPivot.position.set(0, 1.52, -0.6);
+        const lid = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.64, 0.66, 0.12, 20),
+          new THREE.MeshStandardMaterial({ color: darkColor, roughness: 0.4 })
+        );
+        lid.position.set(0, 0.05, 0.6);
+        lid.castShadow = true;
+        const handle = new THREE.Mesh(
+          new THREE.BoxGeometry(0.28, 0.08, 0.08),
+          new THREE.MeshStandardMaterial({ color: 0xFFE6A3, roughness: 0.4 })
+        );
+        handle.position.set(0, 0.14, 0.6);
+        lidPivot.add(lid, handle);
+        group.add(lidPivot);
+
+        // Signpost behind the bin
+        const post = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.05, 0.05, 2.5, 10),
+          new THREE.MeshStandardMaterial({ color: 0x5C4630, roughness: 0.8 })
+        );
+        post.position.set(0, 1.25, -0.85);
+        post.castShadow = true;
+        group.add(post);
+
+        const signTex = createSignTexture(
+          isRecycle ? '♻️ TÁI CHẾ' : '✕ KHÔNG TÁI CHẾ',
+          isRecycle ? 'Nhựa • Giấy • Lon nhôm' : 'Hữu cơ • Xốp bẩn • Pin',
+          isRecycle ? '#1E5A38' : '#7D1E29',
+          '#E8B959',
+          '#FFFDF7'
+        );
+        const signBoard = new THREE.Mesh(
+          new THREE.BoxGeometry(1.9, 0.72, 0.08),
+          new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.5 })
+        );
+        signBoard.position.set(0, 2.38, -0.82);
+        signBoard.castShadow = true;
+        group.add(signBoard);
+
+        // Glowing floor ring indicator
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(1.06, 1.18, 32),
+          new THREE.MeshBasicMaterial({
+            color: isRecycle ? 0x6EE7B7 : 0xFCA5A5,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.55
+          })
+        );
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = 0.03;
+        group.add(ring);
+
+        scene.add(group);
+        colliders.push({ minX: x - 0.85, maxX: x + 0.85, minZ: z - 0.95, maxZ: z + 0.85 });
+
+        return {
+          type,
+          name: isRecycle ? 'Thùng rác Tái chế' : 'Thùng rác Không tái chế',
+          group,
+          lidPivot,
+          pos: new THREE.Vector3(x, 1.1, z),
+          targetLidAngle: 0
+        };
+      }
+
+      // ---------- BUILD STYLIZED TREES & LANTERNS ----------
+      function addTree(x, z, scale) {
+        const s = scale || 1;
+        const g = new THREE.Group();
+        g.position.set(x, 0, z);
+
+        const trunk = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.2 * s, 0.32 * s, 2.4 * s, 10),
+          new THREE.MeshStandardMaterial({ color: 0x6D4C3D, roughness: 0.9 })
+        );
+        trunk.position.y = 1.2 * s;
+        trunk.castShadow = true;
+        g.add(trunk);
+
+        const leafColors = [0x2F7D50, 0x3D8F5E, 0x266A43];
+        const offsets = [
+          [0, 3.0, 0, 1.35],
+          [-0.65, 2.55, 0.4, 0.95],
+          [0.65, 2.6, -0.35, 1.0]
+        ];
+        offsets.forEach((o, i) => {
+          const foliage = new THREE.Mesh(
+            new THREE.DodecahedronGeometry(o[3] * s, 1),
+            new THREE.MeshStandardMaterial({ color: leafColors[i], roughness: 0.82 })
+          );
+          foliage.position.set(o[0] * s, o[1] * s, o[2] * s);
+          foliage.castShadow = true;
+          g.add(foliage);
+        });
+
+        scene.add(g);
+        colliders.push({ minX: x - 0.45 * s, maxX: x + 0.45 * s, minZ: z - 0.45 * s, maxZ: z + 0.45 * s });
+      }
+
+      function addLantern(x, y, z) {
+        const g = new THREE.Group();
+        g.position.set(x, y, z);
+        const cord = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.02, 0.02, 0.5, 6),
+          new THREE.MeshStandardMaterial({ color: 0x3E2723 })
+        );
+        cord.position.y = 0.25;
+        const orb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.24, 14, 12),
+          new THREE.MeshStandardMaterial({
+            color: 0xC63B4B,
+            emissive: 0xE88235,
+            emissiveIntensity: 0.75,
+            roughness: 0.4
+          })
+        );
+        orb.scale.set(1, 1.2, 1);
+        const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.08, 12), new THREE.MeshStandardMaterial({ color: 0xE8B959 }));
+        capTop.position.y = 0.27;
+        const capBot = capTop.clone();
+        capBot.position.y = -0.27;
+        g.add(cord, orb, capTop, capBot);
+        scene.add(g);
+      }
+
+      // ---------- BUILD MUSEUM FACADE, TICKET BOOTH & INDOOR GALLERY ----------
+      function buildMuseumAndPark() {
+        // 1. Outdoor Park Ground (z from 0 to 26)
+        const grassTex = createFloorTexture('#4E8C57', 'rgba(38, 84, 47, 0.22)', 8);
+        grassTex.repeat.set(8, 7);
+        const parkGround = new THREE.Mesh(
+          new THREE.PlaneGeometry(36, 26),
+          new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.92 })
+        );
+        parkGround.rotation.x = -Math.PI / 2;
+        parkGround.position.set(0, 0, 13);
+        parkGround.receiveShadow = true;
+        scene.add(parkGround);
+
+        // Central Stone Walkway leading into Museum
+        const stoneTex = createFloorTexture('#DDD2B8', '#BEB192', 6);
+        stoneTex.repeat.set(2, 8);
+        const walkway = new THREE.Mesh(
+          new THREE.PlaneGeometry(4.8, 25),
+          new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.85 })
+        );
+        walkway.rotation.x = -Math.PI / 2;
+        walkway.position.set(0, 0.015, 12.5);
+        walkway.receiveShadow = true;
+        scene.add(walkway);
+
+        // Low wooden park fence along outdoor perimeter
+        const fenceMat = new THREE.MeshStandardMaterial({ color: 0x7A5C40, roughness: 0.85 });
+        const buildFenceLine = (x1, z1, x2, z2) => {
+          const dx = x2 - x1;
+          const dz = z2 - z1;
+          const len = Math.hypot(dx, dz);
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(len, 0.14, 0.12), fenceMat);
+          rail.position.set((x1 + x2) / 2, 0.85, (z1 + z2) / 2);
+          rail.rotation.y = -Math.atan2(dz, dx);
+          rail.castShadow = true;
+          const rail2 = rail.clone();
+          rail2.position.y = 0.42;
+          scene.add(rail, rail2);
+
+          const steps = Math.max(2, Math.floor(len / 3));
+          for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            const post = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.1, 0.18), fenceMat);
+            post.position.set(x1 + dx * t, 0.55, z1 + dz * t);
+            post.castShadow = true;
+            scene.add(post);
+          }
+        };
+        buildFenceLine(-14, 0, -14, 24);
+        buildFenceLine(14, 0, 14, 24);
+        buildFenceLine(-14, 24, 14, 24);
+
+        // Perimeter colliders for outdoor park
+        colliders.push({ minX: -15, maxX: -13.6, minZ: 0, maxZ: 25 });
+        colliders.push({ minX: 13.6, maxX: 15, minZ: 0, maxZ: 25 });
+        colliders.push({ minX: -15, maxX: 15, minZ: 23.6, maxZ: 25 });
+
+        // Stylized trees around the park
+        addTree(-11.5, 18.5, 1.2);
+        addTree(-11.8, 11.2, 1.05);
+        addTree(-11.2, 4.5, 0.95);
+        addTree(11.6, 19.0, 1.15);
+        addTree(11.4, 12.0, 1.1);
+        addTree(11.2, 4.5, 0.95);
+
+        // 2. Museum Building & Gallery Interior (x: -11 to 11, z: -22 to 0)
+        const woodFloorTex = createFloorTexture('#5C3E2A', '#422B1C', 8);
+        woodFloorTex.repeat.set(5, 5);
+        const galleryFloor = new THREE.Mesh(
+          new THREE.PlaneGeometry(22.4, 22.4),
+          new THREE.MeshStandardMaterial({ map: woodFloorTex, roughness: 0.48, metalness: 0.08 })
+        );
+        galleryFloor.rotation.x = -Math.PI / 2;
+        galleryFloor.position.set(0, 0.02, -11);
+        galleryFloor.receiveShadow = true;
+        scene.add(galleryFloor);
+
+        // Red carpet runner inside gallery
+        const carpet = new THREE.Mesh(
+          new THREE.PlaneGeometry(3.2, 20.5),
+          new THREE.MeshStandardMaterial({ color: 0x8C2230, roughness: 0.85 })
+        );
+        carpet.rotation.x = -Math.PI / 2;
+        carpet.position.set(0, 0.03, -10.6);
+        carpet.receiveShadow = true;
+        scene.add(carpet);
+
+        const wallMatOuter = new THREE.MeshStandardMaterial({ color: 0xF3E6C8, roughness: 0.82 });
+        const wallMatInner = new THREE.MeshStandardMaterial({ color: 0xEFE2C3, roughness: 0.78 });
+        const pillarMat = new THREE.MeshStandardMaterial({ color: 0x8E2230, roughness: 0.55 });
+        const roofMat = new THREE.MeshStandardMaterial({ color: 0x9E2835, roughness: 0.6 });
+        const trimGoldMat = new THREE.MeshStandardMaterial({ color: 0xD9A443, metalness: 0.45, roughness: 0.35 });
+
+        const wallH = 5.4;
+
+        // Front wall split around doorway (door opening: x from -1.8 to +1.8, height 3.4)
+        const frontLeft = new THREE.Mesh(new THREE.BoxGeometry(9.4, wallH, 0.5), wallMatOuter);
+        frontLeft.position.set(-6.5, wallH / 2, 0);
+        frontLeft.castShadow = true; frontLeft.receiveShadow = true;
+        const frontRight = frontLeft.clone();
+        frontRight.position.x = 6.5;
+        const frontTop = new THREE.Mesh(new THREE.BoxGeometry(3.8, wallH - 3.4, 0.5), wallMatOuter);
+        frontTop.position.set(0, 3.4 + (wallH - 3.4) / 2, 0);
+        scene.add(frontLeft, frontRight, frontTop);
+
+        // Front wall colliders (left & right of doorway)
+        colliders.push({ minX: -14.5, maxX: -1.75, minZ: -0.45, maxZ: 0.45 });
+        colliders.push({ minX: 1.75, maxX: 14.5, minZ: -0.45, maxZ: 0.45 });
+
+        // Left, Right, and Back Gallery Walls
+        const sideWallGeo = new THREE.BoxGeometry(0.5, wallH, 22.4);
+        const leftWall = new THREE.Mesh(sideWallGeo, wallMatInner);
+        leftWall.position.set(-11.2, wallH / 2, -11);
+        leftWall.receiveShadow = true;
+        const rightWall = new THREE.Mesh(sideWallGeo, wallMatInner);
+        rightWall.position.set(11.2, wallH / 2, -11);
+        rightWall.receiveShadow = true;
+        const backWall = new THREE.Mesh(new THREE.BoxGeometry(22.8, wallH, 0.5), wallMatInner);
+        backWall.position.set(0, wallH / 2, -22.2);
+        backWall.receiveShadow = true;
+        scene.add(leftWall, rightWall, backWall);
+
+        // Gallery interior wall colliders
+        colliders.push({ minX: -11.6, maxX: -10.8, minZ: -22.5, maxZ: 0.5 });
+        colliders.push({ minX: 10.8, maxX: 11.6, minZ: -22.5, maxZ: 0.5 });
+        colliders.push({ minX: -11.6, maxX: 11.6, minZ: -22.6, maxZ: -21.7 });
+
+        // Gallery Ceiling & Pitched Traditional Roof
+        const ceiling = new THREE.Mesh(
+          new THREE.PlaneGeometry(22.4, 22.4),
+          new THREE.MeshStandardMaterial({ color: 0x2F231C, roughness: 0.85 })
+        );
+        ceiling.rotation.x = Math.PI / 2;
+        ceiling.position.set(0, wallH, -11);
+        scene.add(ceiling);
+
+        // Decorative Traditional Roof Eave facing the park
+        const roofEave = new THREE.Mesh(new THREE.BoxGeometry(24.2, 0.45, 2.2), roofMat);
+        roofEave.position.set(0, wallH + 0.15, 0.7);
+        roofEave.rotation.x = 0.24;
+        roofEave.castShadow = true;
+        const roofRidge = new THREE.Mesh(new THREE.BoxGeometry(23.2, 0.22, 0.28), trimGoldMat);
+        roofRidge.position.set(0, wallH + 0.45, 0.05);
+        scene.add(roofEave, roofRidge);
+
+        // Lacquer Red Entrance Pillars & Lanterns (spaced symmetrically clear of the signboard)
+        [-3.35, 3.35, -7.8, 7.8].forEach(px => {
+          const col = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, wallH, 16), pillarMat);
+          col.position.set(px, wallH / 2, 0.65);
+          col.castShadow = true;
+          const base = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.4, 0.35, 16), trimGoldMat);
+          base.position.set(px, 0.18, 0.65);
+          scene.add(col, base);
+        });
+        addLantern(-4.15, 3.95, 1.05);
+        addLantern(4.15, 3.95, 1.05);
+
+        // Grand Museum Signboard mounted cleanly on front lintel beam (unobstructed & crisp)
+        const headerTex = createSignTexture(
+          'TRIỂN LÃM TRI ÂN',
+          'Long Đất • G360° – RELife',
+          '#7A1C28',
+          '#E8B959',
+          '#FFFDF7',
+          1024,
+          224
+        );
+        const headerSign = new THREE.Mesh(
+          new THREE.BoxGeometry(6.0, 1.32, 0.18),
+          new THREE.MeshStandardMaterial({ map: headerTex, roughness: 0.45 })
+        );
+        headerSign.position.set(0, 4.38, 0.96);
+        headerSign.castShadow = true;
+        scene.add(headerSign);
+
+        // Double Wooden Doors (Closed until ticket purchased!)
+        const doorMat = new THREE.MeshStandardMaterial({ color: 0x6B2720, roughness: 0.6 });
+        const doorPanelGeo = new THREE.BoxGeometry(1.75, 3.35, 0.14);
+
+        leftDoorPivot = new THREE.Group();
+        leftDoorPivot.position.set(-1.76, 0, 0);
+        const leftDoorMesh = new THREE.Mesh(doorPanelGeo, doorMat);
+        leftDoorMesh.position.set(0.88, 1.68, 0);
+        const leftHandle = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 10), trimGoldMat);
+        leftHandle.position.set(1.55, 1.48, 0.1);
+        leftDoorPivot.add(leftDoorMesh, leftHandle);
+
+        rightDoorPivot = new THREE.Group();
+        rightDoorPivot.position.set(1.76, 0, 0);
+        const rightDoorMesh = new THREE.Mesh(doorPanelGeo, doorMat);
+        rightDoorMesh.position.set(-0.88, 1.68, 0);
+        const rightHandle = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 10), trimGoldMat);
+        rightHandle.position.set(-1.55, 1.48, 0.1);
+        rightDoorPivot.add(rightDoorMesh, rightHandle);
+
+        scene.add(leftDoorPivot, rightDoorPivot);
+
+        // Door collider (disabled once ticket is bought)
+        doorCollider = { minX: -1.8, maxX: 1.8, minZ: -0.35, maxZ: 0.35, active: true };
+        colliders.push(doorCollider);
+
+        // 3. Ticket Booth beside the Museum Entrance
+        const boothGroup = new THREE.Group();
+        boothGroup.position.set(4.2, 0, 2.1);
+
+        const counter = new THREE.Mesh(
+          new THREE.BoxGeometry(2.1, 1.05, 1.1),
+          new THREE.MeshStandardMaterial({ color: 0xC49A6C, roughness: 0.75 })
+        );
+        counter.position.y = 0.525;
+        counter.castShadow = true;
+        counter.receiveShadow = true;
+        boothGroup.add(counter);
+
+        const counterTop = new THREE.Mesh(
+          new THREE.BoxGeometry(2.24, 0.1, 1.24),
+          new THREE.MeshStandardMaterial({ color: 0xFFF8E7, roughness: 0.45 })
+        );
+        counterTop.position.y = 1.08;
+        counterTop.castShadow = true;
+        boothGroup.add(counterTop);
+
+        [-0.96, 0.96].forEach(bx => {
+          [-0.46, 0.46].forEach(bz => {
+            const bCol = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.2, 10), pillarMat);
+            bCol.position.set(bx, 2.18, bz);
+            boothGroup.add(bCol);
+          });
+        });
+
+        const boothRoof = new THREE.Mesh(new THREE.ConeGeometry(1.75, 0.85, 4), roofMat);
+        boothRoof.position.y = 3.65;
+        boothRoof.rotation.y = Math.PI / 4;
+        boothRoof.castShadow = true;
+        boothGroup.add(boothRoof);
+
+        const ticketSignTex = createSignTexture(
+          'QUẦY VÉ',
+          '20.000 VNĐ • Nhấn [E]',
+          '#8F2230',
+          '#E8B959',
+          '#FFFDF7'
+        );
+        const ticketSign = new THREE.Mesh(
+          new THREE.BoxGeometry(1.65, 0.56, 0.08),
+          new THREE.MeshStandardMaterial({ map: ticketSignTex, roughness: 0.5 })
+        );
+        ticketSign.position.set(0, 2.72, 0.56);
+        boothGroup.add(ticketSign);
+
+        // Decorative ticket stack & golden bell on counter
+        const ticketStack = new THREE.Mesh(
+          new THREE.BoxGeometry(0.45, 0.08, 0.25),
+          new THREE.MeshStandardMaterial({ color: 0xFFE6A3, roughness: 0.5 })
+        );
+        ticketStack.position.set(-0.35, 1.17, 0.1);
+        const bell = new THREE.Mesh(
+          new THREE.SphereGeometry(0.11, 12, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+          trimGoldMat
+        );
+        bell.position.set(0.32, 1.13, 0.12);
+        boothGroup.add(ticketStack, bell);
+
+        scene.add(boothGroup);
+        colliders.push({ minX: 3.1, maxX: 5.3, minZ: 1.5, maxZ: 2.7 });
+
+        ticketBoothObj = {
+          kind: 'ticket',
+          pos: new THREE.Vector3(4.2, 1.3, 2.85)
+        };
+
+        // 4. Museum Gallery Lighting & Artworks
+        const galleryLightPositions = [
+          [-5.5, 4.8, -7.5],
+          [-5.5, 4.8, -15.5],
+          [0, 4.8, -17.5],
+          [5.5, 4.8, -15.5],
+          [5.5, 4.8, -7.5],
+          [0, 4.8, -9.5]
+        ];
+        galleryLightPositions.forEach(lp => {
+          const light = new THREE.PointLight(0xFFE4B5, 0.65, 15, 1.5);
+          light.position.set(lp[0], lp[1], lp[2]);
+          scene.add(light);
+
+          const fixture = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.16, 0.22, 0.24, 12),
+            new THREE.MeshStandardMaterial({ color: 0xFFE6A3, emissive: 0xFFCC70, emissiveIntensity: 0.9 })
+          );
+          fixture.position.set(lp[0], wallH - 0.14, lp[2]);
+          scene.add(fixture);
+        });
+
+        // Place the 5 Framed Veteran Paintings
+        const frameMat = new THREE.MeshStandardMaterial({ color: 0x5C331E, roughness: 0.45, metalness: 0.2 });
+        const innerGoldMat = new THREE.MeshStandardMaterial({ color: 0xD9A443, roughness: 0.35, metalness: 0.55 });
+
+        ARTWORKS_DEF.forEach(art => {
+          const group = new THREE.Group();
+          group.position.set(art.pos[0], art.pos[1], art.pos[2]);
+          group.rotation.y = art.rotY;
+
+          // Outer dark wood frame
+          const outerFrame = new THREE.Mesh(new THREE.BoxGeometry(3.65, 2.58, 0.16), frameMat);
+          outerFrame.castShadow = true;
+          group.add(outerFrame);
+
+          // Inner gold trim
+          const goldTrim = new THREE.Mesh(new THREE.BoxGeometry(3.38, 2.32, 0.18), innerGoldMat);
+          group.add(goldTrim);
+
+          // Canvas painting plane
+          const artTex = createArtworkCanvas(art);
+          const canvasMesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(3.2, 2.16),
+            new THREE.MeshStandardMaterial({ map: artTex, roughness: 0.72, metalness: 0.0 })
+          );
+          canvasMesh.position.z = 0.1;
+          group.add(canvasMesh);
+
+          // Brass plaque under painting
+          const plaqueTex = createSignTexture(
+            art.title,
+            'Nhấn [E] để đọc câu chuyện',
+            '#2A1D16',
+            '#E8B959',
+            '#FFE6A3',
+            512,
+            160
+          );
+          const plaque = new THREE.Mesh(
+            new THREE.BoxGeometry(1.55, 0.44, 0.06),
+            new THREE.MeshStandardMaterial({ map: plaqueTex, roughness: 0.45 })
+          );
+          plaque.position.set(0, -1.62, 0.06);
+          group.add(plaque);
+
+          scene.add(group);
+
+          artworkInteractables.push({
+            kind: 'artwork',
+            data: art,
+            wallPos: new THREE.Vector3(art.pos[0], art.pos[1], art.pos[2])
+          });
+        });
+
+        // 5. Single-Sided Framed Photo Display: Trung tâm Điều dưỡng Long Đất
+        const pedestal = new THREE.Group();
+        pedestal.position.set(0, 0, -11.5);
+
+        const baseStone = new THREE.Mesh(
+          new THREE.BoxGeometry(3.5, 0.55, 1.15),
+          new THREE.MeshStandardMaterial({ color: 0x3A281E, roughness: 0.65 })
+        );
+        baseStone.position.y = 0.275;
+        baseStone.castShadow = true;
+        baseStone.receiveShadow = true;
+        pedestal.add(baseStone);
+
+        const baseTrim = new THREE.Mesh(
+          new THREE.BoxGeometry(3.66, 0.1, 1.3),
+          trimGoldMat
+        );
+        baseTrim.position.y = 0.58;
+        pedestal.add(baseTrim);
+
+        // Two vertical wooden support posts
+        [-1.45, 1.45].forEach(px => {
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.75, 0.22), frameMat);
+          post.position.set(px, 1.92, 0);
+          post.castShadow = true;
+          pedestal.add(post);
+        });
+
+        // Single-sided large frame facing the entrance (+Z)
+        const centerFrame = new THREE.Mesh(new THREE.BoxGeometry(3.35, 2.25, 0.18), frameMat);
+        centerFrame.position.set(0, 2.08, 0.04);
+        centerFrame.castShadow = true;
+        pedestal.add(centerFrame);
+
+        const centerGold = new THREE.Mesh(new THREE.BoxGeometry(3.12, 2.02, 0.2), innerGoldMat);
+        centerGold.position.set(0, 2.08, 0.05);
+        pedestal.add(centerGold);
+
+        const longDatTex = createArtworkCanvas(MEMORIAL_INFO);
+        const longDatMat = new THREE.MeshStandardMaterial({ map: longDatTex, roughness: 0.72, metalness: 0.0 });
+
+        const frontPhoto = new THREE.Mesh(new THREE.PlaneGeometry(2.96, 1.88), longDatMat);
+        frontPhoto.position.set(0, 2.08, 0.16);
+        pedestal.add(frontPhoto);
+
+        // Single brass plaque in front of the centerpiece
+        const centerPlaqueTex = createSignTexture(
+          'TRUNG TÂM ĐIỀU DƯỠNG LONG ĐẤT',
+          '38.736 m² • 44 Thương binh • Nhấn [E] xem chi tiết',
+          '#2A1D16',
+          '#E8B959',
+          '#FFE6A3',
+          768,
+          160
+        );
+        const centerPlaqueMat = new THREE.MeshStandardMaterial({ map: centerPlaqueTex, roughness: 0.45 });
+        const frontPlaque = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.44, 0.06), centerPlaqueMat);
+        frontPlaque.position.set(0, 0.85, 0.42);
+        frontPlaque.rotation.x = -0.35;
+        pedestal.add(frontPlaque);
+
+        scene.add(pedestal);
+        colliders.push({ minX: -1.9, maxX: 1.9, minZ: -12.2, maxZ: -10.75 });
+
+        memorialInteractable = {
+          kind: 'memorial',
+          data: MEMORIAL_INFO,
+          pos: new THREE.Vector3(0, 2.0, -11.35)
+        };
+
+        // 6. Decorative Clouds in the Park Sky
+        const cloudMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.95 });
+        [
+          [-16, 15, 6, 1.2],
+          [14, 17, 12, 1.0],
+          [-6, 18, 22, 1.3],
+          [18, 16, -6, 1.1],
+          [-18, 16, -14, 1.0]
+        ].forEach(c => {
+          const cg = new THREE.Group();
+          cg.position.set(c[0], c[1], c[2]);
+          const s = c[3];
+          [[0, 0, 0, 1.5], [1.3, -0.2, 0.3, 1.1], [-1.3, -0.25, -0.2, 1.15]].forEach(p => {
+            const puff = new THREE.Mesh(new THREE.SphereGeometry(p[3] * s, 10, 8), cloudMat);
+            puff.position.set(p[0] * s, p[1] * s, p[2] * s);
+            cg.add(puff);
+          });
+          scene.add(cg);
+          clouds.push({ group: cg, speed: 0.35 + Math.random() * 0.25 });
+        });
+      }
+
+      // ---------- PARTICLE EFFECTS ----------
+      function spawnParticles(origin, colorHex, count) {
+        const n = count || 18;
+        const geo = new THREE.SphereGeometry(0.06, 6, 6);
+        for (let i = 0; i < n; i++) {
+          const mat = new THREE.MeshBasicMaterial({
+            color: colorHex,
+            transparent: true,
+            opacity: 1
+          });
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.copy(origin);
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 1.4 + Math.random() * 2.6;
+          scene.add(mesh);
+          particles.push({
+            mesh,
+            vel: new THREE.Vector3(
+              Math.cos(angle) * speed,
+              2.2 + Math.random() * 2.8,
+              Math.sin(angle) * speed
+            ),
+            life: 0.85 + Math.random() * 0.45,
+            maxLife: 1.3
+          });
+        }
+      }
+
+      // ---------- INITIALIZE THREE.JS SCENE ----------
+      function initThree() {
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xC6E4EE);
+        scene.fog = new THREE.FogExp2(0xC6E4EE, 0.014);
+
+        camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 140);
+        camera.rotation.order = 'YXZ';
+        camera.position.copy(state.pos);
+        scene.add(camera);
+
+        // Anchor in bottom-right of camera view for holding trash item
+        heldItemAnchor = new THREE.Group();
+        heldItemAnchor.position.set(0.44, -0.34, -0.78);
+        camera.add(heldItemAnchor);
+
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+        clock = new THREE.Clock();
+
+        // Warm Sunlight & Ambient Hemisphere
+        const hemi = new THREE.HemisphereLight(0xFFF9E6, 0x3D6347, 0.72);
+        scene.add(hemi);
+
+        const sun = new THREE.DirectionalLight(0xFFF3D6, 0.92);
+        sun.position.set(16, 26, 20);
+        sun.castShadow = true;
+        sun.shadow.mapSize.width = 1024;
+        sun.shadow.mapSize.height = 1024;
+        sun.shadow.camera.near = 2;
+        sun.shadow.camera.far = 70;
+        const d = 26;
+        sun.shadow.camera.left = -d;
+        sun.shadow.camera.right = d;
+        sun.shadow.camera.top = d;
+        sun.shadow.camera.bottom = -d;
+        sun.shadow.bias = -0.001;
+        scene.add(sun);
+
+        // Build world geometry
+        buildMuseumAndPark();
+
+        // Build 2 Sorting Bins in the Park
+        bins.recycle = buildTrashBin('recycle', -4.2, 6.2);
+        bins.nonrecycle = buildTrashBin('nonrecycle', 4.2, 6.2);
+
+        // Spawn 8 Trash Items on the Park Ground
+        TRASH_ITEMS_DEF.forEach((def, idx) => {
+          const mesh = buildTrashMesh(def);
+          mesh.position.set(def.pos[0], 0, def.pos[2]);
+          scene.add(mesh);
+          trashObjects.push({
+            def,
+            mesh,
+            collected: false,
+            sorted: false,
+            phase: idx * 0.9
+          });
+        });
+
+        window.addEventListener('resize', () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+          checkMobileOrientation();
+        });
+      }
+
+      // ---------- POINTER LOCK & MODALS ----------
+      function requestPointerLockSafe() {
+        if (isTouchDevice || state.activeModal || !state.started) return;
+        if (canvas.requestPointerLock) {
+          try {
+            const p = canvas.requestPointerLock();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          } catch (e) {}
+        }
+      }
+
+      function exitPointerLockSafe() {
+        if (document.pointerLockElement && document.exitPointerLock) {
+          try { document.exitPointerLock(); } catch (e) {}
+        }
+      }
+
+      function openModal(modalId) {
+        state.activeModal = modalId;
+        state.keys = {};
+        state.joyX = 0;
+        state.joyY = 0;
+        if (joystickStick) joystickStick.style.transform = 'translate3d(0, 0, 0)';
+        exitPointerLockSafe();
+        const el = document.getElementById(modalId);
+        if (el) el.classList.add('open');
+      }
+
+      function closeModal(modalId, relock) {
+        const el = document.getElementById(modalId);
+        if (el) el.classList.remove('open');
+        if (state.activeModal === modalId) {
+          state.activeModal = null;
+        }
+        state.currentStoryId = null;
+
+        // If user just closed the 5th painting, show the Thank You celebration modal!
+        if (
+          modalId === 'storyModal' &&
+          state.viewedArtIds.size >= ARTWORKS_DEF.length &&
+          !state.thankYouShown
+        ) {
+          state.thankYouShown = true;
+          SFX.reward();
+          spawnParticles(state.pos.clone().add(new THREE.Vector3(0, 0.5, -2)), 0xFFE6A3, 36);
+          setTimeout(() => openModal('thankYouModal'), 220);
+          return;
+        }
+
+        if (relock !== false && !isTouchDevice) {
+          requestPointerLockSafe();
+        }
+      }
+
+      function openStoryModal(data, isMemorial) {
+        state.currentStoryId = data.id;
+        storyImg.src = data.resolvedDataUrl || (data.fallbackCanvas ? data.fallbackCanvas.toDataURL() : '');
+        storyImg.alt = data.title;
+        storyBadge.textContent = data.code;
+        storyTitle.textContent = data.title;
+        storySub.textContent = data.sub;
+        storyBody.textContent = data.story;
+        storyImpact.textContent = data.impact;
+
+        if (isMemorial) {
+          state.viewedMemorial = true;
+        } else {
+          state.viewedArtIds.add(data.id);
+        }
+
+        const count = state.viewedArtIds.size;
+        galleryProgressNote.textContent =
+          '🖼️ Đã khám phá: ' + count + '/' + ARTWORKS_DEF.length + ' bức tranh thương binh';
+
+        if (!isMemorial && count >= ARTWORKS_DEF.length && !state.thankYouShown) {
+          storyCloseActionBtn.textContent = I18N[currentLang].storyFinish;
+        } else {
+          storyCloseActionBtn.textContent = I18N[currentLang].storyContinue;
+        }
+
+        updateHUD();
+        openModal('storyModal');
+      }
+
+      function openTicketModal() {
+        if (state.hasTicket) {
+          ticketStatusMsg.textContent = '✅ Bạn đã mua vé rồi! Hãy bước qua cổng vào tham quan triển lãm.';
+          ticketStatusMsg.style.color = '#2F7D50';
+          buyTicketBtn.disabled = true;
+          buyTicketBtn.style.opacity = '0.55';
+        } else if (state.wallet >= 20000) {
+          ticketStatusMsg.textContent = '🎉 Bạn đang có ' + state.wallet.toLocaleString('vi-VN') + ' VNĐ — đủ để mua vé vào triển lãm!';
+          ticketStatusMsg.style.color = '#2F7D50';
+          buyTicketBtn.disabled = false;
+          buyTicketBtn.style.opacity = '1';
+        } else {
+          const left = state.totalTrash - state.sortedCount;
+          ticketStatusMsg.textContent =
+            '⚠️ Bạn mới có ' + state.wallet.toLocaleString('vi-VN') +
+            ' VNĐ. Hãy phân loại nốt ' + left + ' món rác ngoài sân để nhận 20.000 VNĐ nhé!';
+          ticketStatusMsg.style.color = '#9E2835';
+          buyTicketBtn.disabled = true;
+          buyTicketBtn.style.opacity = '0.55';
+        }
+        openModal('ticketModal');
+      }
+
+      buyTicketBtn.addEventListener('click', () => {
+        if (state.hasTicket || state.wallet < 20000) return;
+        state.wallet -= 20000;
+        state.hasTicket = true;
+        doorCollider.active = false;
+        SFX.doorOpen();
+        spawnParticles(new THREE.Vector3(0, 1.8, 0.2), 0xFFE6A3, 28);
+        updateHUD();
+        closeModal('ticketModal', true);
+        showToast('🎟️ Mua vé thành công! Cổng Phòng Triển Lãm đang mở ra...');
+      });
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          closeModal(btn.getAttribute('data-close-modal'), true);
+        });
+      });
+
+      document.getElementById('copyThankYouEmailBtn').addEventListener('click', () => {
+        const email = 'contact.g36relife@gmail.com';
+        const ta = document.createElement('textarea');
+        ta.value = email;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('📋 Đã sao chép: ' + email); }
+        catch (e) { showToast('Email: ' + email); }
+        document.body.removeChild(ta);
+      });
+
+      // ---------- HUD UPDATES ----------
+      function updateHUD() {
+        trashCountText.textContent = state.sortedCount + '/' + state.totalTrash;
+        walletText.textContent = state.wallet.toLocaleString('vi-VN') + ' VNĐ';
+
+        if (state.heldTrash) {
+          holdingPill.classList.add('show');
+          holdingText.textContent = state.heldTrash.def.emoji + ' ' + state.heldTrash.def.name;
+        } else {
+          holdingPill.classList.remove('show');
+        }
+
+        if (currentLang === 'en') {
+          if (state.sortedCount < state.totalTrash) {
+            missionText.textContent = state.heldTrash
+              ? 'Bring "' + state.heldTrash.def.name + '" to the Recycle or Non-Recycle bin and press [E]'
+              : 'Pick up trash with [E] and drop it into the matching bin (' + state.sortedCount + '/' + state.totalTrash + ')';
+          } else if (!state.hasTicket) {
+            missionText.textContent = '🎉 Earned 20,000 VND! Head to the Ticket Booth beside the entrance and press [E] to buy a ticket.';
+          } else if (state.viewedArtIds.size < ARTWORKS_DEF.length) {
+            missionText.textContent =
+              '🏛️ Enter the Exhibition Hall and press [E] in front of each veteran painting to read their story (' +
+              state.viewedArtIds.size + '/' + ARTWORKS_DEF.length + ')';
+          } else {
+            missionText.textContent =
+              '✨ Wonderful! You have completed the G360° – RELife journey and viewed all 5 Long Đất stories.';
+          }
+        } else {
+          if (state.sortedCount < state.totalTrash) {
+            missionText.textContent = state.heldTrash
+              ? 'Mang "' + state.heldTrash.def.name + '" tới thùng Tái chế hoặc Không tái chế rồi nhấn [E]'
+              : 'Nhặt rác dưới đất bằng phím [E] và bỏ vào đúng thùng (' + state.sortedCount + '/' + state.totalTrash + ')';
+          } else if (!state.hasTicket) {
+            missionText.textContent = '🎉 Đã nhận 20.000 VNĐ! Hãy đi tới Quầy Vé cạnh cổng và nhấn [E] để mua vé vào triển lãm.';
+          } else if (state.viewedArtIds.size < ARTWORKS_DEF.length) {
+            missionText.textContent =
+              '🏛️ Bước vào Phòng Triển Lãm, nhấn [E] trước từng bức tranh thương binh để đọc câu chuyện (' +
+              state.viewedArtIds.size + '/' + ARTWORKS_DEF.length + ')';
+          } else {
+            missionText.textContent =
+              '✨ Tuyệt vời! Bạn đã hoàn thành trọn vẹn hành trình G360° – RELife & khám phá đủ 5 câu chuyện Long Đất.';
+          }
+        }
+      }
+
+      function applyLanguage(lang) {
+        currentLang = lang === 'en' ? 'en' : 'vi';
+        document.documentElement.lang = currentLang;
+        const t = I18N[currentLang];
+
+        document.querySelectorAll('.lang-code').forEach(el => {
+          el.textContent = t.langSwitchLabel;
+        });
+
+        const startBadge = document.getElementById('startBadge');
+        const startTitle = document.getElementById('startTitle');
+        const startDesc = document.getElementById('startDesc');
+        const ctrlMoveTitle = document.getElementById('ctrlMoveTitle');
+        const ctrlMoveBody = document.getElementById('ctrlMoveBody');
+        const ctrlLookTitle = document.getElementById('ctrlLookTitle');
+        const ctrlLookBody = document.getElementById('ctrlLookBody');
+        const ctrlActTitle = document.getElementById('ctrlActTitle');
+        const ctrlActBody = document.getElementById('ctrlActBody');
+        const startBtn = document.getElementById('startBtn');
+        const missionLabel = document.getElementById('missionLabel');
+        const trashStatLabel = document.getElementById('trashStatLabel');
+        const holdingLabel = document.getElementById('holdingLabel');
+        const bottomHint = document.getElementById('bottomHint');
+        const thankBadge = document.getElementById('thankBadge');
+        const thankHeading = document.getElementById('thankHeading');
+        const thankBody = document.getElementById('thankBody');
+        const thankContactLabel = document.getElementById('thankYouContactLabel');
+        const thankContinueBtn = document.getElementById('thankYouContinueBtn');
+        const copyThankBtn = document.getElementById('copyThankYouEmailBtn');
+
+        if (startBadge) startBadge.innerHTML = t.badge;
+        if (startTitle) startTitle.innerHTML = t.title;
+        if (startDesc) startDesc.innerHTML = t.desc;
+        if (ctrlMoveTitle) ctrlMoveTitle.innerHTML = t.moveTitle;
+        if (ctrlMoveBody) ctrlMoveBody.innerHTML = t.moveBody;
+        if (ctrlLookTitle) ctrlLookTitle.innerHTML = t.lookTitle;
+        if (ctrlLookBody) ctrlLookBody.innerHTML = t.lookBody;
+        if (ctrlActTitle) ctrlActTitle.innerHTML = t.actTitle;
+        if (ctrlActBody) ctrlActBody.innerHTML = t.actBody;
+        if (startBtn) startBtn.innerHTML = t.startBtn;
+        if (missionLabel) missionLabel.textContent = t.missionLabel;
+        if (trashStatLabel) trashStatLabel.textContent = t.trashStatLabel;
+        if (holdingLabel) holdingLabel.textContent = t.holdingLabel;
+        if (bottomHint) bottomHint.textContent = t.bottomHint;
+        if (thankBadge) thankBadge.innerHTML = t.thankBadge;
+        if (thankHeading) thankHeading.innerHTML = t.thankHeading;
+        if (thankBody) thankBody.innerHTML = t.thankBody;
+        if (thankContactLabel) thankContactLabel.innerHTML = t.thankContact;
+        if (thankContinueBtn) thankContinueBtn.textContent = t.thankContinue;
+        if (copyThankBtn) copyThankBtn.textContent = t.copyEmail;
+
+        const fpsBtn = document.getElementById('fpsLockBtn');
+        if (fpsBtn) {
+          fpsBtn.textContent = state.pointerLocked ? t.fpsUnlock : t.fpsLock;
+        }
+        const soundBtn = document.getElementById('soundToggleBtn');
+        if (soundBtn) {
+          soundBtn.textContent = soundEnabled ? t.soundOn : t.soundOff;
+        }
+        if (touchInteractLabel && !state.focusTarget) {
+          touchInteractLabel.textContent = t.touchDefault;
+        }
+
+        updateHUD();
+      }
+
+      // ---------- INTERACTION DETECTION & EXECUTION ----------
+      function getViewAlignment(worldPoint) {
+        const dir = new THREE.Vector3();
+        camera.getWorldDirection(dir);
+        const toTarget = worldPoint.clone().sub(camera.position).normalize();
+        return dir.dot(toTarget);
+      }
+
+      function updateFocusTarget() {
+        if (!state.started || state.activeModal) {
+          state.focusTarget = null;
+          interactPrompt.classList.remove('show');
+          crosshair.classList.remove('highlight');
+          if (touchInteractBtn) touchInteractBtn.classList.remove('ready');
+          return;
+        }
+
+        let best = null;
+        let bestScore = -Infinity;
+
+        const consider = (candidate, worldPos, maxDist, minDot) => {
+          const dist = Math.hypot(state.pos.x - worldPos.x, state.pos.z - worldPos.z);
+          if (dist > maxDist) return;
+          const dot = getViewAlignment(worldPos);
+          if (dot < minDot) return;
+          const score = dot * 3 - dist * 0.45;
+          if (score > bestScore) {
+            bestScore = score;
+            best = candidate;
+          }
+        };
+
+        // 1. If holding trash, prioritize the 2 sorting bins
+        if (state.heldTrash) {
+          [bins.recycle, bins.nonrecycle].forEach(bin => {
+            consider(
+              {
+                kind: 'bin',
+                bin,
+                prompt: 'Bỏ "' + state.heldTrash.def.name + '" vào ' + bin.name,
+                shortLabel: 'Bỏ thùng'
+              },
+              bin.pos,
+              3.4,
+              0.35
+            );
+          });
+        } else {
+          // 2. Otherwise look for trash items on the ground
+          trashObjects.forEach(item => {
+            if (item.collected || item.sorted) return;
+            const p = new THREE.Vector3(item.mesh.position.x, 0.45, item.mesh.position.z);
+            consider(
+              {
+                kind: 'trash',
+                item,
+                prompt: 'Nhặt ' + item.def.emoji + ' ' + item.def.name,
+                shortLabel: 'Nhặt rác'
+              },
+              p,
+              3.0,
+              0.42
+            );
+          });
+        }
+
+        // 3. Ticket Booth
+        if (!state.hasTicket && ticketBoothObj) {
+          consider(
+            {
+              kind: 'ticket',
+              prompt: 'Tương tác Quầy Vé (20.000 VNĐ)',
+              shortLabel: 'Mua vé'
+            },
+            ticketBoothObj.pos,
+            3.6,
+            0.35
+          );
+        }
+
+        // 4. Museum 5 Artworks
+        artworkInteractables.forEach(artObj => {
+          consider(
+            {
+              kind: 'artwork',
+              data: artObj.data,
+              prompt: 'Xem chi tiết: ' + artObj.data.title,
+              shortLabel: 'Xem tranh'
+            },
+            artObj.wallPos,
+            4.5,
+            0.42
+          );
+        });
+
+        // 5. Centerpiece Long Đất Memorial Photo Display
+        if (memorialInteractable) {
+          consider(
+            {
+              kind: 'memorial',
+              data: memorialInteractable.data,
+              prompt: 'Xem thông tin Trung tâm Điều dưỡng Long Đất',
+              shortLabel: 'Long Đất'
+            },
+            memorialInteractable.pos,
+            4.4,
+            0.38
+          );
+        }
+
+        state.focusTarget = best;
+
+        // Open bin lid smoothly when player aims at it while holding trash
+        bins.recycle.targetLidAngle = best && best.kind === 'bin' && best.bin === bins.recycle ? -1.15 : 0;
+        bins.nonrecycle.targetLidAngle = best && best.kind === 'bin' && best.bin === bins.nonrecycle ? -1.15 : 0;
+
+        if (best) {
+          interactPromptText.textContent = best.prompt;
+          interactPrompt.classList.add('show');
+          crosshair.classList.add('highlight');
+          if (touchInteractBtn) {
+            touchInteractBtn.classList.add('ready');
+            touchInteractLabel.textContent = best.shortLabel || 'Tương tác';
+          }
+        } else {
+          interactPrompt.classList.remove('show');
+          crosshair.classList.remove('highlight');
+          if (touchInteractBtn) {
+            touchInteractBtn.classList.remove('ready');
+            touchInteractLabel.textContent = 'Tương tác';
+          }
+        }
+      }
+
+      function triggerInteract() {
+        if (!state.started || state.portraitBlocked) return;
+
+        // Allow pressing E to close story/wrong-bin modal quickly
+        if (state.activeModal === 'wrongBinModal' || state.activeModal === 'storyModal') {
+          closeModal(state.activeModal, true);
+          return;
+        }
+        if (state.activeModal) return;
+
+        const target = state.focusTarget;
+        if (!target) return;
+
+        if (target.kind === 'trash') {
+          const item = target.item;
+          item.collected = true;
+          state.heldTrash = item;
+
+          if (item.mesh.userData.ring) item.mesh.userData.ring.visible = false;
+          scene.remove(item.mesh);
+          item.mesh.position.set(0, -0.15, 0);
+          item.mesh.scale.setScalar(0.68);
+          heldItemAnchor.add(item.mesh);
+
+          SFX.pickup();
+          updateHUD();
+          showToast('✋ Đã nhặt ' + item.def.name + '!');
+        } else if (target.kind === 'bin') {
+          const item = state.heldTrash;
+          const bin = target.bin;
+          if (!item) return;
+
+          if (item.def.type === bin.type) {
+            // Correct bin!
+            item.sorted = true;
+            heldItemAnchor.remove(item.mesh);
+            state.heldTrash = null;
+            state.sortedCount += 1;
+
+            SFX.correct();
+            spawnParticles(bin.pos.clone().add(new THREE.Vector3(0, 0.6, 0)), bin.type === 'recycle' ? 0x6EE7B7 : 0xFFE6A3, 20);
+
+            if (state.sortedCount >= state.totalTrash) {
+              state.wallet += 20000;
+              SFX.reward();
+              showToast('🎉 Hoàn thành 8/8! Bạn nhận được 20.000 VNĐ — hãy tới Quầy Vé mua vé!');
+            } else {
+              showToast('✅ Chính xác! ' + item.def.name + ' (' + state.sortedCount + '/' + state.totalTrash + ')');
+            }
+            updateHUD();
+          } else {
+            // Wrong bin -> Pop-up warning
+            SFX.wrong();
+            wrongBinEmoji.textContent = item.def.emoji;
+            const correctBinName = item.def.type === 'recycle' ? 'Thùng Tái Chế (màu xanh bên trái)' : 'Thùng Không Tái Chế (màu đỏ bên phải)';
+            wrongBinDesc.textContent =
+              '"' + item.def.name + '" không thuộc ' + bin.name + '. ' +
+              item.def.tip + ' Hãy mang tới ' + correctBinName + ' nhé!';
+            openModal('wrongBinModal');
+          }
+        } else if (target.kind === 'ticket') {
+          SFX.inspect();
+          openTicketModal();
+        } else if (target.kind === 'artwork') {
+          SFX.inspect();
+          openStoryModal(target.data, false);
+        } else if (target.kind === 'memorial') {
+          SFX.inspect();
+          openStoryModal(target.data, true);
+        }
+      }
+
+      // ---------- PLAYER MOVEMENT & COLLISION ----------
+      function collidesAt(nx, nz) {
+        const r = 0.42;
+        for (let i = 0; i < colliders.length; i++) {
+          const c = colliders[i];
+          if (c.active === false) continue;
+          if (nx + r > c.minX && nx - r < c.maxX && nz + r > c.minZ && nz - r < c.maxZ) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function updatePlayer(dt) {
+        // Smooth camera interpolation (eliminates mouse micro-jitter)
+        const smooth = Math.min(1, dt * 22);
+        state.yaw += (state.targetYaw - state.yaw) * smooth;
+        state.pitch += (state.targetPitch - state.pitch) * smooth;
+
+        camera.rotation.y = state.yaw;
+        camera.rotation.x = state.pitch;
+
+        if (!state.started || state.activeModal || state.portraitBlocked) return;
+
+        let forwardInput = 0;
+        let strafeInput = 0;
+
+        if (state.keys['KeyW'] || state.keys['ArrowUp']) forwardInput += 1;
+        if (state.keys['KeyS'] || state.keys['ArrowDown']) forwardInput -= 1;
+        if (state.keys['KeyD'] || state.keys['ArrowRight']) strafeInput += 1;
+        if (state.keys['KeyA'] || state.keys['ArrowLeft']) strafeInput -= 1;
+
+        // Add mobile analog joystick vector
+        forwardInput += state.joyY;
+        strafeInput += state.joyX;
+
+        const mag = Math.hypot(forwardInput, strafeInput);
+        if (mag > 0.05) {
+          const clampedMag = Math.min(1, mag);
+          const nf = (forwardInput / mag) * clampedMag;
+          const ns = (strafeInput / mag) * clampedMag;
+
+          const speed = 5.4 * dt;
+          const sinY = Math.sin(state.yaw);
+          const cosY = Math.cos(state.yaw);
+
+          // Forward vector is (-sinY, -cosY), Right vector is (cosY, -sinY)
+          const dx = (-sinY * nf + cosY * ns) * speed;
+          const dz = (-cosY * nf - sinY * ns) * speed;
+
+          if (!collidesAt(state.pos.x + dx, state.pos.z)) {
+            state.pos.x += dx;
+          }
+          if (!collidesAt(state.pos.x, state.pos.z + dz)) {
+            state.pos.z += dz;
+          }
+
+          state.walkBob += dt * 9.5 * clampedMag;
+          camera.position.set(
+            state.pos.x,
+            state.pos.y + Math.sin(state.walkBob) * 0.045,
+            state.pos.z
+          );
+        } else {
+          camera.position.lerp(state.pos, Math.min(1, dt * 10));
+        }
+      }
+
+      // ---------- MINIMAP RENDERER ----------
+      function drawMinimap() {
+        const ctx = minimapCtx;
+        const w = minimapCanvas.width;
+        const h = minimapCanvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // World bounds: x [-14, 14] (28m), z [-22.5, 24.5] (47m)
+        const toX = x => ((x + 14.5) / 29) * w;
+        const toY = z => ((z + 23) / 48) * h;
+
+        // Park grass area
+        ctx.fillStyle = '#2B5939';
+        ctx.fillRect(toX(-14), toY(0), toX(14) - toX(-14), toY(24) - toY(0));
+
+        // Museum indoor floor
+        ctx.fillStyle = '#4A3122';
+        ctx.fillRect(toX(-11), toY(-22), toX(11) - toX(-11), toY(0) - toY(-22));
+
+        // Walkway & carpet
+        ctx.fillStyle = '#B8A88A';
+        ctx.fillRect(toX(-2.2), toY(0), toX(2.2) - toX(-2.2), toY(24) - toY(0));
+        ctx.fillStyle = '#8C2230';
+        ctx.fillRect(toX(-1.5), toY(-20.5), toX(1.5) - toX(-1.5), toY(0) - toY(-20.5));
+
+        // Museum walls outline
+        ctx.strokeStyle = '#FFE6A3';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(toX(-11), toY(-22), toX(11) - toX(-11), toY(0) - toY(-22));
+
+        // Door indicator
+        ctx.fillStyle = state.hasTicket ? '#6EE7B7' : '#F87171';
+        ctx.fillRect(toX(-1.8), toY(-0.5), toX(1.8) - toX(-1.8), 3);
+
+        // Bins
+        ctx.fillStyle = '#4ADE80';
+        ctx.fillRect(toX(-4.2) - 4, toY(6.2) - 4, 8, 8);
+        ctx.fillStyle = '#F87171';
+        ctx.fillRect(toX(4.2) - 4, toY(6.2) - 4, 8, 8);
+
+        // Ticket booth
+        ctx.fillStyle = '#FACC15';
+        ctx.fillRect(toX(4.2) - 4, toY(2.1) - 3, 8, 6);
+
+        // Unsorted trash dots
+        trashObjects.forEach(item => {
+          if (item.collected || item.sorted) return;
+          ctx.fillStyle = item.def.type === 'recycle' ? '#7DD3FC' : '#FDBA74';
+          ctx.beginPath();
+          ctx.arc(toX(item.mesh.position.x), toY(item.mesh.position.z), 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // 5 Artworks
+        ARTWORKS_DEF.forEach(art => {
+          ctx.fillStyle = state.viewedArtIds.has(art.id) ? '#6EE7B7' : '#FFE6A3';
+          ctx.fillRect(toX(art.pos[0]) - 3, toY(art.pos[2]) - 3, 6, 6);
+        });
+
+        // Centerpiece Long Đất
+        ctx.fillStyle = state.viewedMemorial ? '#6EE7B7' : '#F59E0B';
+        ctx.fillRect(toX(0) - 5, toY(-11.5) - 3, 10, 6);
+
+        // Player position & look direction arrow
+        const px = toX(state.pos.x);
+        const py = toY(state.pos.z);
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(-state.yaw);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.moveTo(0, -6);
+        ctx.lineTo(4.2, 4.5);
+        ctx.lineTo(0, 2);
+        ctx.lineTo(-4.2, 4.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // ---------- KEYBOARD, MOUSE & TOUCH INPUT ----------
+      window.addEventListener('keydown', e => {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+          if (!state.activeModal) e.preventDefault();
+        }
+        state.keys[e.code] = true;
+
+        if (e.code === 'KeyE' && !e.repeat) {
+          triggerInteract();
+        } else if (e.code === 'Escape' && state.activeModal) {
+          closeModal(state.activeModal, false);
+        }
+      });
+
+      window.addEventListener('keyup', e => {
+        state.keys[e.code] = false;
+      });
+
+      window.addEventListener('blur', () => {
+        state.keys = {};
+        state.isDragging = false;
+      });
+
+      // Mouse look (drag OR pointer lock with spike filter)
+      function applyLookDelta(dx, dy, sensitivity) {
+        state.targetYaw -= dx * sensitivity;
+        state.targetPitch = Math.max(-1.12, Math.min(1.05, state.targetPitch - dy * sensitivity));
+      }
+
+      document.addEventListener('pointerlockchange', () => {
+        const locked = document.pointerLockElement === canvas;
+        state.pointerLocked = locked;
+        if (locked) {
+          state.pointerLockGraceUntil = performance.now() + 90;
+        }
+        const fpsBtn = document.getElementById('fpsLockBtn');
+        if (fpsBtn) {
+          fpsBtn.textContent = locked ? '🔓 Thoát FPS (ESC)' : '🎯 FPS';
+        }
+      });
+
+      canvas.addEventListener('mousedown', e => {
+        if (e.button !== 0 || !state.started || state.activeModal) return;
+        state.isDragging = true;
+        state.lastPointerX = e.clientX;
+        state.lastPointerY = e.clientY;
+      });
+
+      window.addEventListener('mouseup', () => {
+        state.isDragging = false;
+      });
+
+      window.addEventListener('mousemove', e => {
+        if (!state.started || state.activeModal) return;
+
+        if (state.pointerLocked) {
+          if (performance.now() < state.pointerLockGraceUntil) return;
+          const dx = e.movementX || 0;
+          const dy = e.movementY || 0;
+          // Filter sudden browser pointer-lock spikes
+          if (Math.abs(dx) > 120 || Math.abs(dy) > 120) return;
+          applyLookDelta(dx, dy, 0.0022);
+        } else if (state.isDragging) {
+          const dx = e.clientX - state.lastPointerX;
+          const dy = e.clientY - state.lastPointerY;
+          state.lastPointerX = e.clientX;
+          state.lastPointerY = e.clientY;
+          applyLookDelta(dx, dy, 0.0038);
+        }
+      });
+
+      // Touch Look on Canvas (independent of left-hand joystick)
+      let lookTouchId = null;
+      let lastTouchX = 0;
+      let lastTouchY = 0;
+
+      canvas.addEventListener('touchstart', e => {
+        if (!state.started || state.activeModal || state.portraitBlocked) return;
+        if (lookTouchId !== null) return;
+        const t = e.changedTouches[0];
+        if (!t) return;
+        lookTouchId = t.identifier;
+        lastTouchX = t.clientX;
+        lastTouchY = t.clientY;
+      }, { passive: true });
+
+      canvas.addEventListener('touchmove', e => {
+        if (lookTouchId === null || state.activeModal || state.portraitBlocked) return;
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          if (t.identifier === lookTouchId) {
+            const dx = t.clientX - lastTouchX;
+            const dy = t.clientY - lastTouchY;
+            lastTouchX = t.clientX;
+            lastTouchY = t.clientY;
+            applyLookDelta(dx, dy, 0.0046);
+            break;
+          }
+        }
+      }, { passive: true });
+
+      function endLookTouch(e) {
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          if (e.changedTouches[i].identifier === lookTouchId) {
+            lookTouchId = null;
+            break;
+          }
+        }
+      }
+      canvas.addEventListener('touchend', endLookTouch, { passive: true });
+      canvas.addEventListener('touchcancel', endLookTouch, { passive: true });
+
+      // Virtual Analog Joystick (Multi-touch safe)
+      let joyTouchId = null;
+      const joyMaxRadius = 42;
+
+      function updateJoystickFromClient(clientX, clientY) {
+        const rect = joystickBase.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > joyMaxRadius) {
+          dx = (dx / dist) * joyMaxRadius;
+          dy = (dy / dist) * joyMaxRadius;
+        }
+        joystickStick.style.transform = 'translate3d(' + dx + 'px, ' + dy + 'px, 0)';
+        state.joyX = dx / joyMaxRadius;
+        state.joyY = -dy / joyMaxRadius; // Up on stick = forward
+      }
+
+      if (joystickZone) {
+        joystickZone.addEventListener('touchstart', e => {
+          e.preventDefault();
+          if (joyTouchId !== null) return;
+          const t = e.changedTouches[0];
+          if (!t) return;
+          joyTouchId = t.identifier;
+          joystickZone.classList.add('active');
+          updateJoystickFromClient(t.clientX, t.clientY);
+        }, { passive: false });
+
+        joystickZone.addEventListener('touchmove', e => {
+          e.preventDefault();
+          for (let i = 0; i < e.changedTouches.length; i++) {
+            const t = e.changedTouches[i];
+            if (t.identifier === joyTouchId) {
+              updateJoystickFromClient(t.clientX, t.clientY);
+              break;
+            }
+          }
+        }, { passive: false });
+
+        const resetJoy = e => {
+          for (let i = 0; i < e.changedTouches.length; i++) {
+            if (e.changedTouches[i].identifier === joyTouchId) {
+              joyTouchId = null;
+              state.joyX = 0;
+              state.joyY = 0;
+              joystickStick.style.transform = 'translate3d(0, 0, 0)';
+              joystickZone.classList.remove('active');
+              break;
+            }
+          }
+        };
+        joystickZone.addEventListener('touchend', resetJoy, { passive: true });
+        joystickZone.addEventListener('touchcancel', resetJoy, { passive: true });
+      }
+
+      if (touchInteractBtn) {
+        touchInteractBtn.addEventListener('click', () => triggerInteract());
+      }
+
+      // HUD Buttons
+      document.getElementById('startBtn').addEventListener('click', () => {
+        ensureAudio();
+        playBackgroundMusic();
+        state.started = true;
+        startOverlay.classList.add('hidden');
+        hud.classList.add('active');
+        updateHUD();
+        if (!isTouchDevice) requestPointerLockSafe();
+      });
+
+      const handleLangToggle = () => {
+        applyLanguage(currentLang === 'vi' ? 'en' : 'vi');
+        showToast(currentLang === 'en' ? 'Switched to English' : 'Đã chuyển sang Tiếng Việt');
+      };
+      const startLangBtn = document.getElementById('startLangBtn');
+      const langToggleBtn = document.getElementById('langToggleBtn');
+      if (startLangBtn) startLangBtn.addEventListener('click', handleLangToggle);
+      if (langToggleBtn) langToggleBtn.addEventListener('click', handleLangToggle);
+
+      document.getElementById('fpsLockBtn').addEventListener('click', () => {
+        if (state.pointerLocked) {
+          exitPointerLockSafe();
+        } else {
+          requestPointerLockSafe();
+        }
+      });
+
+      document.getElementById('soundToggleBtn').addEventListener('click', function () {
+        soundEnabled = !soundEnabled;
+        if (bgMusic) {
+          bgMusic.muted = !soundEnabled;
+          if (soundEnabled && state.started && bgMusic.paused) {
+            playBackgroundMusic();
+          }
+        }
+        const t = I18N[currentLang];
+        this.textContent = soundEnabled ? t.soundOn : t.soundOff;
+        showToast(
+          currentLang === 'en'
+            ? (soundEnabled ? 'Sound enabled' : 'Sound muted')
+            : (soundEnabled ? 'Đã bật âm thanh' : 'Đã tắt âm thanh')
+        );
+      });
+
+      document.getElementById('helpBtn').addEventListener('click', () => {
+        exitPointerLockSafe();
+        startOverlay.classList.remove('hidden');
+      });
+
+      // ---------- MAIN ANIMATION LOOP ----------
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(0.05, clock.getDelta());
+        const elapsed = clock.elapsedTime;
+
+        // 1. Player movement & smooth camera look
+        updatePlayer(dt);
+
+        // 2. Gentle hover & pulse on ground trash items
+        trashObjects.forEach(item => {
+          if (item.collected || item.sorted) return;
+          if (item.mesh.userData.body) {
+            item.mesh.userData.body.position.y = 0.36 + Math.sin(elapsed * 2.4 + item.phase) * 0.05;
+            item.mesh.userData.body.rotation.y += dt * 0.65;
+          }
+          if (item.mesh.userData.ring) {
+            const s = 1 + Math.sin(elapsed * 3.0 + item.phase) * 0.08;
+            item.mesh.userData.ring.scale.set(s, s, 1);
+          }
+        });
+
+        // 3. Smoothly animate trash bin lids
+        [bins.recycle, bins.nonrecycle].forEach(bin => {
+          if (!bin) return;
+          bin.lidPivot.rotation.x += (bin.targetLidAngle - bin.lidPivot.rotation.x) * Math.min(1, dt * 10);
+        });
+
+        // 4. Smoothly swing museum double doors open once ticket is bought
+        if (state.hasTicket && state.doorOpenProgress < 1) {
+          state.doorOpenProgress = Math.min(1, state.doorOpenProgress + dt * 0.75);
+          const ease = 1 - Math.pow(1 - state.doorOpenProgress, 3);
+          leftDoorPivot.rotation.y = -ease * (Math.PI * 0.56);
+          rightDoorPivot.rotation.y = ease * (Math.PI * 0.56);
+        }
+
+        // 5. Drift clouds gently
+        clouds.forEach(c => {
+          c.group.position.x += c.speed * dt;
+          if (c.group.position.x > 30) c.group.position.x = -30;
+        });
+
+        // 6. Update particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life -= dt;
+          if (p.life <= 0) {
+            scene.remove(p.mesh);
+            p.mesh.material.dispose();
+            particles.splice(i, 1);
+          } else {
+            p.vel.y -= 6.5 * dt;
+            p.mesh.position.addScaledVector(p.vel, dt);
+            p.mesh.material.opacity = Math.max(0, p.life / p.maxLife);
+          }
+        }
+
+        // 7. Focus detection, minimap & render
+        updateFocusTarget();
+        drawMinimap();
+        renderer.render(scene, camera);
+      }
+
+      // Start on window load
+      window.onload = function () {
+        initThree();
+        updateHUD();
+        animate();
+      };
+    })();
+  </script>
+</body>
+</html>
